@@ -1,6 +1,7 @@
 ---
 import type { Document } from '../lib/documents';
 import { ancestorsOf, childrenOf, orderedDocuments } from '../lib/documents';
+import { current } from '../lib/editions';
 import Base from '../layouts/Base.astro';
 import DocumentTree from './DocumentTree.astro';
 interface Props { doc: Document; }
@@ -20,7 +21,11 @@ const isStub = !doc.markdown.rawContent().split('\n').some((line) => line.trim()
       <details class="mobile-tree"><summary>문서 목록</summary><nav aria-label="모바일 문서 목록"><DocumentTree current={doc.slug} /></nav></details>
       <nav class="breadcrumbs" aria-label="현재 위치"><ol>{ancestorsOf(doc).map((ancestor) => <li><a href={ancestor.href}>{ancestor.slug ? ancestor.title : '카르틀란'}</a><span aria-hidden="true">/</span></li>)}<li aria-current="page">{doc.title}</li></ol></nav>
       <article>
-        <header class="article-header"><p class="eyebrow" lang="en">Khartllan archive</p><h1>{doc.title}</h1></header>
+        <header class="article-header">{
+          doc.slug === 'canon'
+            ? <nav class="edition-nav" aria-label="판본 탐색"><a href={current.href}>정사 {current.version} · 판본 고유 주소</a><a href="/editions/">변경 이력</a></nav>
+            : <p class="eyebrow" lang="en">Khartllan archive</p>
+        }<h1>{doc.title}</h1></header>
         {headings.length > 0 && <details class="mobile-toc"><summary>이 문서의 목차</summary><nav aria-label="본문 목차"><ul>{headings.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></nav></details>}
         <div class="prose"><Content /></div>
         {isStub && <p class="draft-note">작성 중인 문서입니다.</p>}

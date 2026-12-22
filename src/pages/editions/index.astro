@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { editions } from '../../lib/editions';
+---
+<Base title="정사 판본과 이용 안내" canonicalPath="/editions/">
+  <main id="main" tabindex="-1" class="search-main">
+    <header class="article-header">
+      <p class="eyebrow" lang="en">Khartllan editions</p>
+      <h1>정사 판본과 이용 안내</h1>
+    </header>
+    <div class="prose">
+      <p><a href="/canon/">현재 정사</a>는 가장 최근에 공개한 판본입니다. 특정 판본을 인용할 때는 아래의 판본별 주소를 이용해 주세요.</p>
+      {editions.map((item) => (
+        <section id={item.version}>
+          <h2><a href={item.href}>{item.version} · {item.title}</a></h2>
+          <p><time datetime={item.released}>{item.released}</time> 공개</p>
+          <p>{item.change}</p>
+        </section>
+      ))}
+      <h2 id="rights">저작권</h2>
+      <p>© 2024–2026 송준현 (Joon-Hyun Song). All rights reserved.</p>
+      <p>카르틀란의 창작 원고와 인공어 해설을 인용할 때는 저자, 글 제목, 해당 페이지의 주소를 밝혀 주세요. 법령상 허용되는 이용 범위를 넘어 원고를 전재하거나 재배포하려면 저자의 동의를 먼저 받아 주세요.</p>
+      <p>사이트에 사용된 소프트웨어와 글꼴에는 각각의 라이선스가 적용됩니다.</p>
+    </div>
+  </main>
+</Base>

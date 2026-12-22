@@ -1,33 +1,49 @@
 ---
 import Base from '../layouts/Base.astro';
 import { home, childrenOf, orderedDocuments } from '../lib/documents';
+import { current } from '../lib/editions';
 const { Content } = home.markdown;
 const collections = childrenOf('');
-const introduction = orderedDocuments.find((doc) => doc.isIndex && doc.parent && doc.slug);
-const chapters = orderedDocuments.filter((doc) => !doc.isIndex);
+const introduction = orderedDocuments.find((doc) => doc.parent === '인공어' && doc.isIndex);
+const chapters = orderedDocuments.filter((doc) => !doc.isIndex && doc.parent === introduction?.slug);
 ---
 <Base title={home.title} canonicalPath="/" active="home">
   <main id="main" tabindex="-1" class="home-main">
     <section class="hero" aria-labelledby="home-title">
       <div class="hero-copy">
-        <p class="eyebrow" lang="en">A world in words</p>
+        <p class="eyebrow" lang="en">Khartllan archive</p>
         <h1 id="home-title">카르틀란</h1>
         <p class="hero-welcome">{home.title}</p>
         <div class="hero-intro"><Content /></div>
-        {collections[0] && <a class="primary-link" href={collections[0].href}>세계의 언어 살펴보기 <span aria-hidden="true">↗</span></a>}
+        <div class="hero-links">
+          <a class="primary-link" href="/canon/">정사 읽기 <span aria-hidden="true">→</span></a>
+          <a href="/인공어/">세계의 언어 살펴보기 <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-      <aside class="hero-note" aria-label="기록 안내">
-        <span class="note-index" lang="en">Khartllan / Archive</span><span class="note-rule" aria-hidden="true"></span>
-        <h2>언어에서 시작하는<br />하나의 세계</h2><p>서로 다른 삶과 문화,<br />그 안에서 태어난 말들을 기록합니다.</p>
-        <div class="archive-count"><strong>{orderedDocuments.length - 1}</strong><span>공개된 기록</span></div>
+      <aside class="edition-panel" aria-label="최신 공개판">
+        <a class="edition-label" href="/editions/"><span>정사 {current.version}</span><time datetime={current.released}>{current.released}</time></a>
+        <svg viewBox="0 0 310 102" width="310" height="102" aria-hidden="true" fill="none">
+          <g stroke="currentColor">
+            <path d="M1 77 Q145 -10 309 41 M1 95 Q142 3 309 63" stroke-opacity=".35"/>
+            <circle cx="88" cy="47" r="34" fill="white"/>
+            <circle cx="88" cy="47" r="26" fill="#ebd9b8" stroke="none"/>
+            {Array.from({length: 24}, (_, i) => <path d="M88 5V9" transform={`rotate(${i * 15} 88 47)`}/>)}
+            <circle cx="196" cy="24" r="15" fill="white"/>
+            <path d="M196 9a15 15 0 0 1 0 30a9 15 0 0 0 0-30" fill="currentColor"/>
+            <circle cx="264" cy="51" r="9" fill="white"/>
+            <path d="M264 42a9 9 0 0 0 0 18a4 9 0 0 0 0-18" fill="currentColor"/>
+          </g>
+        </svg>
+        <a class="edition-title" href="/canon/">{current.title} <span aria-hidden="true">→</span></a>
+        <p>아아쎄의 아이가 세 부모를 차례로 부를 때, 그 말을 어떻게 옮길 수 있을까요?</p>
       </aside>
     </section>
     <section class="collections-section" aria-labelledby="collections-title">
-      <div class="section-heading"><div><p class="eyebrow" lang="en">Explore the archive</p><h2 id="collections-title">세계의 언어</h2></div><span class="section-aside">언어를 통해 만나는 카르틀란</span></div>
+      <div class="section-heading"><div><p class="eyebrow" lang="en">Explore the archive</p><h2 id="collections-title">주제별 기록</h2></div><span class="section-aside">공개된 기록 {orderedDocuments.length - 1}편</span></div>
       {collections.map((collection) => <a class="collection-row" href={collection.href}><div><h3>{collection.title}</h3><p>{collection.summary}</p></div><span class="row-arrow" aria-hidden="true">↗</span></a>)}
     </section>
     {introduction && <section class="reading-section" aria-labelledby="reading-title">
-      <div class="section-heading"><div><p class="eyebrow" lang="en">Begin reading</p><h2 id="reading-title">기록 읽기</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow" lang="en">Begin reading</p><h2 id="reading-title">고대 라르다라쓰어 읽기</h2></div></div>
       <div class="reading-grid">
         <a class="featured-document" href={introduction.href}><span class="document-kind">언어 소개</span><h3>{introduction.title}</h3><p>{introduction.summary}…</p><span class="text-link">문화와 언어의 배경 읽기 <span aria-hidden="true">→</span></span></a>
         <ol class="chapter-list">{chapters.map((doc, index) => <li><a href={doc.href}><span class="chapter-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span><span class="chapter-context">{introduction.title}</span><strong>{doc.title}</strong></span><span class="row-arrow" aria-hidden="true">→</span></a></li>)}</ol>

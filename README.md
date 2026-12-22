@@ -57,6 +57,17 @@ Quartz 구현(`quartz/`, `quartz.config.ts`, `quartz.layout.ts`), 기존 `docs/`
 상위 프로젝트 전용 워크플로는 참고·복구용으로 그대로 보관합니다. Astro의
 빌드·타입 검사·공개 페이지에는 포함되지 않습니다. 실제 사이트 코드는
 `src/`, 활성 배포는 `.github/workflows/deploy.yml`을 사용합니다.
-번역이나 새로운 세계관 내용은 생성하지 않습니다. 외부 폰트, 분석 스크립트,
+원문을 임의로 번역하거나 새 설정을 추가하지 않습니다. 외부 폰트, 분석 스크립트,
 검색 서비스 없이 정적으로 작동합니다. 저장소별 작업 규칙은 `AGENTS.md`를
 따릅니다.
+
+## 정사 공개판
+
+[정사](https://www.khartllan.com/canon/)의 현재 원고는 `content/canon/index.md`입니다.
+[판본 목록과 저작권](https://www.khartllan.com/editions/)에서 각 공개판의 고유 주소를 찾을 수 있습니다.
+[창작물 이용 안내](CONTENT-RIGHTS.md)는 기존 소프트웨어 고지와 함께 유지합니다.
+
+다음 공개판을 만들 때는 직전 원고를 수정하기 전에 저장소 루트의 `editions/vX.Y.Z.md`로 복사합니다.
+새 원고에는 `version`, `released`, `change`를 기록합니다.
+이전 판은 고유 주소에 남고 현재 정사만 본문 검색과 읽기 순서에 들어갑니다.
+저장소에는 공개가 결정된 원고만 넣습니다.

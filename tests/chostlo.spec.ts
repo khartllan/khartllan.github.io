@@ -74,6 +74,44 @@ test('all 18 spread overlays load individually and preserve the selected region'
   await expect(atlas.locator('.map-info')).toContainText('상고대 초기');
 });
 
+test('spread labels leave the small Arangsangar lake district visible', async ({ page }) => {
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {
+      if (text === '아울란' || text === '아랑상가르') {
+        const metrics = this.measureText(text);
+        const halfStroke = this.lineWidth / 2;
+        if (text === '아울란') this.canvas.dataset.aulanTop = String(y - metrics.actualBoundingBoxAscent - halfStroke);
+        else this.canvas.dataset.arangBottom = String(y + metrics.actualBoundingBoxDescent + halfStroke);
+      }
+      draw.call(this, text, x, y, ...args);
+    };
+  });
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 830 });
+    await page.goto('/history/expansion');
+    const atlas = page.locator('#atlas');
+    await expect(atlas.locator('canvas')).toBeVisible();
+    for (const [region, zoom, latitude] of [
+      ['세계 전체', 1, 0], ['아울란', 2.12, -40], ['아울란 북동부', 6.3, -10],
+    ] as const) {
+      await atlas.getByLabel('지도 지역').selectOption({ label:region });
+      await expect(atlas.locator('.map-scale')).toContainText(zoom.toFixed(1)+'×');
+      const bounds = await atlas.locator('canvas').evaluate((el, {zoom, latitude}) => {
+        const degree = Math.min(el.clientWidth/360, el.clientHeight/180)*zoom;
+        const y = (south:number) => el.clientHeight/2+(latitude+south)*degree;
+        return { north:y(16.8), south:y(20.2), aulanTop:Number(el.dataset.aulanTop), arangBottom:Number(el.dataset.arangBottom) };
+      }, {zoom, latitude});
+      if (zoom < 3.25) expect(bounds.aulanTop).toBeGreaterThan(bounds.south);
+      if (zoom >= 2) expect(bounds.arangBottom).toBeLessThan(bounds.north);
+      if (region === '아울란 북동부' && width === 360) {
+        const scale = await atlas.locator('.map-scale').evaluate((el:HTMLElement) => el.offsetTop + el.offsetHeight);
+        expect(scale).toBeLessThan(bounds.north);
+      }
+    }
+  }
+});
+
 test('the northeastern Aullan range appears later and stays distinct from Naiyuma', async ({ page }) => {
   await page.goto('/people/mollobolgeu');
   const atlas = page.locator('#atlas');

@@ -100,10 +100,15 @@ function init(root:HTMLElement) {
       }
       ctx.stroke();ctx.fill();
     }
+    const spread = active==='precivil';
     const names:[string,number,number][] =zoom<3.25
-      ? [['흐루스크룽',-112,16],['카탄칼',101,44],['아울란',44,-21]]
-      : [['스킵다울강',7.5,-24],['나이유마',66,-64.5],['탄깜',-77.79,1.28],['하즈투른',66.65,39.48],['파르샤웅',99.2,59.49],['흐루스크룽 중앙 고원',-120.7,24.8],['아랑상가르',36.96,-18.97]];
-    if (active==='precivil' && zoom>=3.25) {
+      ? [['흐루스크룽',-112,16],['카탄칼',101,44],spread?['아울란',39,-42]:['아울란',44,-21]]
+      : [['스킵다울강',7.5,-24],['나이유마',66,-64.5],['탄깜',-77.79,1.28],['하즈투른',66.65,39.48],['파르샤웅',99.2,59.49],['흐루스크룽 중앙 고원',-120.7,24.8]];
+    if (zoom>=3.25 || (spread && zoom>=2)) {
+      // Keep the small Arangsangar lake district (16.8–20.2° S) clear at any pixel scale.
+      names.push(['아랑상가르',36.96,spread ? -16.8+14/factor : -18.97]);
+    }
+    if (spread && zoom>=3.25) {
       names.push(['초스틀로 산맥',-14,28],['트하카트강',-67,6],['하난카탄칼섬',25.3,40.8]);
     }
     ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='middle';

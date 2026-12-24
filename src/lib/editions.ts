@@ -29,7 +29,29 @@ const history = Object.entries(archived).map(([path, markdown]) => {
   if (!path.endsWith(`/${item.version}.md`)) throw new Error(`Wrong edition filename: ${path}`);
   return item;
 });
-export const editions = [current, ...history.sort((a, b) => b.released.localeCompare(a.released))];
+export const editions = [current, ...history.sort((a, b) => b.released.localeCompare(a.released) ||
+  b.version.localeCompare(a.version, 'en', { numeric:true }))];
 if (new Set(editions.map((entry) => entry.version)).size !== editions.length) {
   throw new Error('Duplicate public edition');
+}
+
+// Keep superseded chapters apart from the active search, feed and subject tree.
+// Add a copy of each chapter before revising it. Unchanged chapters stay shared.
+const snapshots = import.meta.glob<MarkdownInstance<{ title: string; draft?: boolean }>>([
+  '../../editions/v*/*/*.md',
+  '!../../editions/**/private/**', '!../../editions/**/templates/**', '!../../editions/**/.obsidian/**',
+], { eager: true });
+export const archivedChapters = Object.entries(snapshots).map(([file, markdown]) => {
+  const [version, subject, name] = file.slice('../../editions/'.length, -3).split('/');
+  const entry = history.find(item => item.version === version);
+  if (!entry || markdown.frontmatter.draft || !markdown.frontmatter.title) {
+    throw new Error(`Invalid archived chapter: ${file}`);
+  }
+  const slug = name === 'index' ? subject : `${subject}/${name}`;
+  const original = `/${slug}${name === 'index' ? '/' : ''}`;
+  return { entry, slug, original, href: `/editions/${version}${original}`, markdown };
+});
+
+export function editionLink(version: string, path: string) {
+  return archivedChapters.find(c => c.entry.version === version && c.original === path)?.href ?? path;
 }

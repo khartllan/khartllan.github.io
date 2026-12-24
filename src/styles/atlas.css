@@ -76,6 +76,8 @@
 .map-key { display:flex; gap:4px 12px; margin-top:9px; flex-wrap:wrap; }
 .map-key i { display:inline-block; width:14px; height:14px; border:1px solid #172c362e; border-radius:3px; }
 .map-key span,.map-key button { display:inline-flex; gap:6px; align-items:center; font-size:12px; }
+.atlas:has(.map-layer option[value="precivil"]:checked) .map-key span { font-size:13px; font-weight:600; }
+.atlas:has(.map-layer option[value="precivil"]:checked) .map-fit { color:var(--accent); font-weight:600; }
 .map-key button { padding:3px 5px; min-height:28px; border-color:transparent; }
 .map-key button[aria-pressed=true] { color:#891832; background:#fff4f4; border-color:#bd536c; }
 .atlas.large { position:fixed; inset:0; z-index:20; overflow-y:auto; padding:12px 20px; margin:0; background:white; }
@@ -109,6 +111,7 @@
   .atlas { font-size:12px; }
   .atlas-controls { gap:6px; padding:8px; }
   .atlas-controls label { flex:1 0 108px; }
+  .atlas-controls:has(.map-layer option[value="precivil"]:checked) label { flex:1 1 calc(50% - 6px); min-width:0; }
   .atlas-controls label span { display:none; }
   .atlas-controls select { width:100%; padding:4px; }
   .map-tools { bottom:5px; right:5px; }

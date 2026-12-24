@@ -117,6 +117,8 @@
   .map-tools { bottom:5px; right:5px; }
   .map-tools button { width:32px; font-size:19px; }
   .map-scale,.map-indicator:not(:empty) { left:6px; bottom:5px; font-size:10px; }
+  /* The Arangsangar lakes sit at the lower left in the northeast Aulan view. */
+  .atlas:has(.map-region option[value="9"]:checked) .map-indicator:empty + .map-scale { top:5px; bottom:auto; }
   .map-key { gap:3px 5px; }
   .map-observer:not([hidden]) { gap:0 9px; padding:6px 8px; }
   .map-hint { margin-left:0; }

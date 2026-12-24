@@ -64,7 +64,7 @@ test('all 18 spread overlays load individually and preserve the selected region'
     for (const [id, name] of Object.entries({ all:'다섯 종족 전체', ...peoples })) {
       await atlas.getByLabel('지성 종족').selectOption(id);
       await expect(atlas.locator('.map-info strong')).toHaveText(era+' · '+name);
-      expect(loads).toContain('/canon-assets/v2.2.0/spread-'+period+'-'+id+'.webp');
+      expect(loads).toContain('/canon-assets/v2.3.0/spread-'+period+'-'+id+'.webp');
       await expect(atlas.locator('.map-key span')).toHaveText(id === 'all' ? all : [name]);
       await expect(scale).toHaveText(start);
       await expect(atlas.locator('.map-indicator')).toBeEmpty();
@@ -72,6 +72,54 @@ test('all 18 spread overlays load individually and preserve the selected region'
     }
   }
   await expect(atlas.locator('.map-info')).toContainText('상고대 초기');
+});
+
+test('the northeastern Aullan range appears later and stays distinct from Naiyuma', async ({ page }) => {
+  await page.goto('/people/mollobolgeu');
+  const atlas = page.locator('#atlas');
+  await expect(atlas.locator('.map-info')).toContainText('나이유마');
+  await atlas.getByRole('button', { name:'아울란 북동부 확대' }).click();
+  await expect(atlas.locator('.map-region option:checked')).toHaveText('아울란 북동부');
+  await expect(atlas.locator('.map-scale')).toContainText('6.3×');
+  // At the regional preset, inspect a four-degree square at 52°E 10°S.
+  const purplePixels = () => atlas.locator('canvas').evaluate(async (el: HTMLCanvasElement) => {
+    await new Promise(requestAnimationFrame);
+    const degree = Math.min(el.width/360, el.height/180)*6.3;
+    const x = el.width/2+(52-45)*degree, y = el.height/2;
+    const pixels = el.getContext('2d')!.getImageData(x-2*degree, y-2*degree, 4*degree, 4*degree).data;
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i+2] - pixels[i] > 20 && pixels[i+2] - pixels[i+1] > 25) count++;
+    }
+    return count;
+  });
+  expect(await purplePixels()).toBe(0);
+  await atlas.getByLabel('확산 시기').selectOption('proto');
+  await expect(atlas.locator('.map-info strong')).toContainText('원고대 말');
+  expect(await purplePixels()).toBe(0);
+  await atlas.getByLabel('확산 시기').selectOption('early');
+  await expect(atlas.locator('.map-info')).toContainText('아랑상가르 몰로볼그의 생활권이 아울란 북동부까지');
+  expect(await purplePixels()).toBeGreaterThan(10);
+  await expect(atlas.locator('.map-info')).toContainText('나이유마 계통은 역사시대');
+  const link = atlas.locator('.map-read');
+  await expect(link).toHaveAttribute('href', '/people/mollobolgeu#아울란의-두-확산-경로');
+  await expect(page.locator('#아울란의-두-확산-경로')).toHaveCount(1);
+  await atlas.getByLabel('지성 종족').selectOption('all');
+  await expect(atlas.locator('.map-info strong')).toContainText('다섯 종족 전체');
+  await expect(atlas.locator('.map-info')).toContainText('아울란 북동부까지');
+});
+
+test('Hawia and Sseukuuhu share a shortcut to western Hruskrung', async ({ page }) => {
+  await page.goto('/people/hawia');
+  const atlas = page.locator('#atlas');
+  for (const id of ['hawia','sseukuuhu'] as const) {
+    await atlas.getByLabel('지성 종족').selectOption(id);
+    await expect(atlas.locator('.map-info strong')).toContainText(peoples[id]);
+    await atlas.getByRole('button', { name:'흐루스크룽 서부 확대' }).click();
+    await expect(atlas.locator('.map-region option:checked')).toHaveText('흐루스크룽 서부');
+    await expect(atlas.locator('.map-scale')).toContainText('7.0×');
+    await atlas.locator('.zoom-reset').click();
+  }
 });
 
 test('people and history chapters open on the corresponding prehistoric ranges on mobile', async ({ page }) => {
@@ -102,5 +150,25 @@ test('the historical spread and its key remain readable without scripts', async 
   const image = atlas.getByAltText('선사시대 말까지 확인된 하위아의 생활권');
   await expect(image).toBeVisible();
   await expect(image).toHaveJSProperty('naturalWidth', 3600);
+  await expect(image).toHaveAttribute('src','/canon-assets/v2.3.0/spread-pre-hawia.webp');
+  await page.goto('/people/mollobolgeu');
+  await expect(atlas.getByRole('link', {name:/두 확산 경로/})).toHaveAttribute('href', '/people/mollobolgeu#아울란의-두-확산-경로');
   await context.close();
+});
+
+test('the eastern rivers preset follows the southward extent of Hawia', async ({ page }) => {
+  await page.goto('/people/hawia');
+  const atlas=page.locator('#atlas');
+  await expect(atlas.locator('.map-info')).toContainText('동부 하위아');
+  await atlas.getByLabel('지도 지역').selectOption({ label:'흐루스크룽 동부 하천권' });
+  await expect(atlas.locator('.map-scale')).toContainText('7.5×');
+  const amber=await atlas.locator('canvas').evaluate(async (el:HTMLCanvasElement) => {
+    await new Promise(requestAnimationFrame);
+    const unit=Math.min(el.width/360,el.height/180)*7.5;
+    const p=el.getContext('2d')!.getImageData(el.width/2+4*unit,el.height/2+3*unit,4*unit,3*unit).data;
+    let count=0;
+    for(let i=0;i<p.length;i+=4) if(p[i]-p[i+1]>35 && p[i+1]-p[i+2]>35) count++;
+    return count;
+  });
+  expect(amber).toBeGreaterThan(10);
 });

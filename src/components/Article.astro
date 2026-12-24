@@ -22,6 +22,13 @@ const layers: Record<string,string> = {
   resources: 'rocks', 'resources/geology': 'rocks', 'resources/materials': 'ore'
 };
 const layer = section === 'guide' ? 'bio' : family ? 'ore' : layers[doc.slug];
+const views: Record<string, [string, string][]> = {
+  astronomy: [['sky', '하늘'], ['orbits', '항성계'], ['globe', '행성'], ['events', '천문 사건'], ['chart', '성도'], ['calendar', '역법'], ['trends', '장기 변화']],
+  'astronomy/system': [['orbits', '행성 궤도 보기'], ['trends', '궤도의 장기 변화']],
+  'astronomy/satellites': [['sky', '두 달 관측하기'], ['events', '일식과 월식 찾기']],
+  'astronomy/calendars': [['calendar', '월력 보기'], ['calendar/compare', '다섯 역법 비교']]
+};
+const observatory = views[doc.slug];
 const index = orderedDocuments.findIndex((item) => item.slug === doc.slug);
 const previous = orderedDocuments[index - 1];
 const next = index < 0 ? undefined : orderedDocuments[index + 1];
@@ -42,6 +49,10 @@ const isStub = !doc.markdown.rawContent().split('\n').some((line) => line.trim()
           </nav>
         }<h1>{doc.title}</h1></header>
         {headings.length > 0 && <details class="mobile-toc"><summary>이 문서의 목차</summary><nav aria-label="본문 목차"><ul>{headings.map((heading) => <li class:list={{subheading: heading.depth > 1}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></nav></details>}
+        {observatory && <nav class="observatory-links" aria-label="천문대 바로가기">
+          <a href="/observatory/">카르틀란 천문대</a>
+          <div>{observatory.map(([view, label]) => <a href={`/observatory/#${view}`}>{label}</a>)}</div>
+        </nav>}
         {layer && <WorldMap layer={layer} group={family} compact />}
         <div class="prose"><Content /></div>
         {!language && <ImageViewer />}

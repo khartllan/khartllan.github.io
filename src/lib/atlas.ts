@@ -39,6 +39,10 @@ function init(root:HTMLElement) {
   const family=el<HTMLSelectElement>('.map-family');
   const fit=el('.map-fit');
   const read=el<HTMLAnchorElement>('.map-read');
+  const observer=el('.map-observer');
+  const sky=el<HTMLAnchorElement>('.map-sky');
+  const coordinates=el('.map-coordinates');
+  let site:[number,number]|undefined;
   const key=el('.map-key');
   const indicator=el('.map-indicator');
   const scale=el('.map-scale');
@@ -101,6 +105,20 @@ function init(root:HTMLElement) {
       if(tx<24||ty<14||tx>w-28||ty>h-14)continue;
       ctx.strokeText(name,tx,ty);ctx.fillText(name,tx,ty);
     }
+    // Follow the map centre until a particular observing point is selected.
+    if(site) {
+      const sx=w/2+(site[0]-x)*factor,sy=h/2+(y-site[1])*factor;
+      if(sx<0||sx>w||sy<0||sy>h) site=undefined;
+      else {
+        ctx.beginPath();ctx.arc(sx,sy,6,0,2*Math.PI);
+        ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.fillStyle='#153455';
+        ctx.fill();ctx.stroke();
+      }
+    }
+    const [lon,lat]=site??[x,y];
+    sky.href=`/observatory/?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}#sky`;
+    coordinates.textContent=(site?'관측점 ':'지도 중심 ')+fmt(lon,lat);
+    observer.hidden=false;
     scale.textContent=zoom.toFixed(1)+'×　'+fmt(x,y);
   }
   function render(){if(!pending)pending=requestAnimationFrame(paint)}
@@ -109,7 +127,7 @@ function init(root:HTMLElement) {
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);render();
   }
   function jump(coords:number[]) {
-    [x,y,zoom]=coords;render();
+    site=undefined;[x,y,zoom]=coords;render();
   }
   function magnify(f:number,dx=0,dy=0) {
     const prev=pixel();
@@ -292,21 +310,33 @@ function init(root:HTMLElement) {
     }
   });
   const drag=new Map<number,[number,number]>();
+  let tap:[number,number]|undefined;
   const span=()=>{const [a,b]=Array.from(drag.values());return Math.hypot(a[0]-b[0],a[1]-b[1])||1;};
   canvas.onpointerdown=e=>{
     if(e.button!==0)return;
+    tap=drag.size?undefined:[e.clientX,e.clientY];
     canvas.setPointerCapture(e.pointerId);drag.set(e.pointerId,[e.clientX,e.clientY]);
   };
   canvas.onpointermove=e=>{
     const last=drag.get(e.pointerId);
     if(!last)return;
+    if(tap&&Math.hypot(tap[0]-e.clientX,tap[1]-e.clientY)<5)return;
+    tap=undefined;
     const prev=drag.size===2?span():1;
     drag.set(e.pointerId,[e.clientX,e.clientY]);
     if(drag.size===2)magnify(span()/prev);
     else{x-=(e.clientX-last[0])/pixel();y+=(e.clientY-last[1])/pixel();}
     region.value='';render();
   };
-  canvas.onlostpointercapture=e=>{drag.delete(e.pointerId)};
+  canvas.onpointerup=e=>{
+    if(!tap||!drag.has(e.pointerId))return;
+    const box=canvas.getBoundingClientRect();
+    const lon=x+(e.clientX-box.left-w/2)/pixel(),lat=y-(e.clientY-box.top-h/2)/pixel();
+    if(Math.abs(lon)<=180&&Math.abs(lat)<=90) {
+      site=[lon,lat];render();
+    }
+  };
+  canvas.onlostpointercapture=e=>{drag.delete(e.pointerId);tap=undefined;};
   canvas.ondblclick=e=>magnify(2,e.offsetX-w/2,e.offsetY-h/2);
   canvas.addEventListener('wheel',e=>{
     if(!root.classList.contains('large')&&!e.ctrlKey&&!e.shiftKey)return;
@@ -316,7 +346,7 @@ function init(root:HTMLElement) {
     const dir:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,-1],ArrowUp:[0,1]};
     if(e.key==='+'||e.key==='=')magnify(1.6);
     else if(e.key==='-')magnify(1/1.6);
-    else if(dir[e.key]){const [dx,dy]=dir[e.key];x+=dx*60/pixel();y+=dy*60/pixel();region.value='';render();}
+    else if(dir[e.key]){site=undefined;const [dx,dy]=dir[e.key];x+=dx*60/pixel();y+=dy*60/pixel();region.value='';render();}
     else return;e.preventDefault();
   };
   new ResizeObserver(resize).observe(stage);

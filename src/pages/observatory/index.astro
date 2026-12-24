@@ -1,0 +1,61 @@
+---
+import '@fontsource-variable/noto-sans';
+import '@fontsource-variable/noto-sans-kr';
+---
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e18">
+<title>카르틀란 천문대 · Khartllan</title>
+<meta name="description" content="카르틀란의 날짜와 관측지를 골라 하늘을 살펴보고, 하간과 두 위성의 움직임을 추적하거나 다섯 역법을 비교할 수 있습니다.">
+<meta name="author" content="송준현 (Joon-Hyun Song)">
+<meta name="copyright" content="© 2024–2026 송준현 (Joon-Hyun Song). All rights reserved.">
+<link rel="canonical" href="https://www.khartllan.com/observatory/">
+<link rel="icon" href="/observatory/mark.svg">
+<link rel="stylesheet" href="/observatory/app.css">
+<noscript><style is:inline>.boot-online{display:none}.boot .orbit-track{animation:none}</style></noscript>
+</head>
+<body>
+<header>
+  <a class="brand" href="/" title="카르틀란 홈으로" aria-label="카르틀란 홈으로">
+    <svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2 3 9l7 7"/></svg>
+    <img src="/observatory/mark.svg" alt="" width="40" height="40">
+    <span>카르틀란 천문대<small lang="en">KHARTLLAN OBSERVATORY</small></span>
+  </a>
+  <nav aria-label="천문대 화면"></nav>
+  <button id="location" title="관측 지점 설정"></button>
+</header>
+<main id="workspace">
+  <div class="boot">
+    <div class="boot-system" aria-hidden="true">
+      <span class="orbit-track"></span>
+      <span class="orbit-track"></span>
+    </div>
+    <h1>카르틀란 천문대</h1>
+    <div class="boot-online">
+      <p id="boot-status" role="status">천문대를 준비하고 있습니다.</p>
+      <p class="boot-help">처음 열 때는 천문 자료와 계산 프로그램을 내려받는 데 시간이 조금 걸립니다.</p>
+    </div>
+    <noscript>하늘과 궤도를 계산하려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+    <a href="/astronomy/">천문·역법 해설 읽기 <span aria-hidden="true">↗</span></a>
+  </div>
+</main>
+<footer>
+  <button id="date" class="ghost" aria-label="기준 연도와 시간 변경"></button>
+  <div class="transport">
+    <button class="ghost icon-btn" id="back" title="평균 태양일 하루 전"></button>
+    <button id="play" class="primary icon-btn"></button>
+    <button class="ghost icon-btn" id="forward" title="평균 태양일 하루 후"></button>
+    <button class="icon-btn ghost" id="reverse" title="재생 방향 바꾸기"></button>
+    <select id="speed" aria-label="재생 속도"></select>
+  </div>
+  <div class="timeline"><input id="scrubber" type="range" min="0" max="1" step="any" aria-label="기준일 내 이동"><div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+  <div class="local"><span>지역 평균 태양시</span><strong id="clock"></strong></div>
+  <button class="icon-btn ghost" id="settings" aria-label="천문대 안내 및 초기화"></button>
+</footer>
+<dialog id="modal"><div class="inside"></div></dialog>
+<div id="toast" role="status"></div>
+<script is:inline type="module" src="/observatory/app.js"></script>
+</body></html>

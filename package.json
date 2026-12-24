@@ -8,7 +8,9 @@
     "check": "astro check",
     "build": "astro build && node scripts/legacy-paths.mjs",
     "preview": "astro preview",
-    "test": "playwright test"
+    "test": "playwright test",
+    "prebuild": "node scripts/observatory.mjs",
+    "predev": "node scripts/observatory.mjs"
   },
   "engines": {
     "node": ">=24.15.0"
@@ -23,6 +25,7 @@
     "@astrojs/check": "0.9.12",
     "@playwright/test": "1.61.1",
     "@types/node": "^24.19.2",
+    "pyodide": "0.29.3",
     "typescript": "~5.9.3"
   }
 }

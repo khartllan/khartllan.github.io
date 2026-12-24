@@ -1,0 +1,111 @@
+.evt-shell{max-width:1570px;margin:auto;padding:clamp(12px,1.5vw,24px);font-size:13px}
+.evt-shell .panel{border-radius:13px;padding:15px 18px}
+.evt-shell label,.evt-hint,.evt-range,.evt-detail p,.evt-local,.evt-axis,.evt-facts span,.evt-hero span:not(.evt-glyph),.evt-rows small{color:var(--muted);font-size:12px}
+.evt-shell input,.evt-shell select{color:var(--text);font-size:13px}
+.evt-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.evt-controls label{display:flex;flex-direction:column;gap:5px;flex:1}
+.evt-controls label.evt-kind{flex:1.4;min-width:181px}
+.evt-date,.evt-options label{display:flex;align-items:center;gap:6px}
+.evt-date input:first-child{width:94px;flex:1}
+.evt-date input:nth-child(2){width:70px}
+.evt-options{padding-top:10px;column-gap:16px}
+.evt-options input{width:95px}
+.evt-status:not(:empty){padding:40px;color:var(--teal);text-align:center}
+.evt-overview{margin-top:14px;background:linear-gradient(130deg,#111f31,#0e1827)}
+.evt-head,.evt-axis{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.evt-head h2{font-size:17px}
+.evt-legend{margin-left:9px;column-gap:16px}
+.evt-legend span{display:flex;align-items:center;gap:6px;font-size:12px}
+.evt-legend span:before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--tint)}
+.evt-track{height:48px;position:relative;margin:12px 0 3px;border-bottom:1px solid var(--line)}
+.evt-track canvas{cursor:crosshair;width:100%;height:100%;display:block}
+.evt-now{position:absolute;inset:0 auto 0 0;border-left:1px dashed var(--teal);pointer-events:none}
+.evt-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(405px,1fr);align-items:start;gap:14px;margin-top:14px}
+.evt-main .evt-list{padding:0;overflow:hidden}
+.evt-list-head{padding:10px 15px;border-bottom:1px solid var(--line)}
+.evt-list-head b{font-size:15px;margin-right:auto}
+.evt-rows{overflow:auto;max-height:max(320px,calc(100dvh - 573px));scrollbar-gutter:stable}
+.evt-rows p{padding:32px 15px}
+.evt-rows button{border:0;border-left:3px solid transparent;border-bottom:1px solid #233146;border-radius:0;text-align:left;display:grid;grid-template-columns:38px 1fr auto;gap:12px;padding:11px 14px;background:transparent;width:100%;white-space:normal}
+.evt-rows button:hover{background:#213045}
+.evt-rows button[aria-pressed=true]{background:linear-gradient(90deg,#ebc57d1c,#ebc57d08);color:var(--gold);border-left-color:var(--gold)}
+.evt-rows button:focus-visible{outline-offset:-2px}
+.evt-rows small{display:block;line-height:1.5;margin-top:2px}
+.evt-rows .evt-summary{text-align:right;font-size:12px}
+.evt-rows .evt-good,.evt-good{color:var(--teal)}
+.evt-glyph{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;color:var(--tint);border:1px solid color-mix(in srgb,var(--tint) 30%,transparent);background:color-mix(in srgb,var(--tint) 9%,var(--panel))}
+.evt-main .evt-detail{background:radial-gradient(ellipse at 100% 0%,#1a2a40,transparent 65%),var(--panel);padding:19px 21px}
+.evt-hero{display:flex;align-items:center;gap:12px}
+.evt-hero .evt-glyph{width:47px;height:47px;flex-shrink:0}
+.evt-hero .evt-glyph svg{width:27px;height:27px}
+.evt-hero b{margin-left:auto;font-size:12px;white-space:nowrap}
+.evt-hero h2{font-size:18px}
+.evt-date-line{font-size:19px;margin-top:13px;color:var(--gold)}
+.evt-local{overflow-wrap:anywhere;margin-top:2px}
+.evt-jumps{margin:15px 0 10px}
+.evt-facts{display:flex;flex-wrap:wrap;gap:9px 20px;margin:15px 0}
+.evt-facts:empty{display:none}
+.evt-facts span{display:block}
+.evt-facts b{font-weight:500}
+.evt-contacts{border-top:1px solid var(--line);padding:6px 0}
+.evt-contacts button{display:flex;background:transparent;width:100%;border:0;min-height:29px;padding:3px 5px;font-size:12px}
+.evt-contacts button:hover{background:#23344b;color:var(--gold)}
+.evt-contacts span{margin-right:auto;color:var(--muted)}
+.evt-contacts svg{color:var(--gold)}
+.evt-window span{color:var(--teal)}
+.evt-detail h3{border-top:1px solid var(--line);padding-top:12px;margin-top:11px;font-size:14px}
+.evt-detail p{line-height:1.7;margin-top:10px}
+@media(max-width:1000px){
+  .evt-main{grid-template-columns:minmax(0,1fr) minmax(360px,1fr)}
+  .evt-controls{gap:8px}
+  .evt-rows button{gap:8px;padding-inline:10px}
+  .evt-main .evt-detail{padding:14px}
+  .evt-jumps button{padding:0 8px;font-size:12px}
+}
+@media(max-width:800px){
+  .evt-main{grid-template-columns:minmax(0,1fr)}
+  .evt-controls label.evt-kind{flex-basis:100%}
+  .evt-rows{max-height:245px}
+  .evt-head{align-items:stretch;flex-direction:column}
+  .evt-detail{scroll-margin:12px}
+}
+@media(max-width:570px){
+  .evt-shell .evt-overview,.evt-shell .evt-form{padding:12px}
+  .evt-controls{display:grid;grid-template-columns:1fr 1fr}
+  .evt-controls label{flex-direction:row;grid-column:1/-1;justify-content:space-between;align-items:center}
+  .evt-date input:first-child{max-width:86px}
+  .evt-date input:nth-child(2){width:59px}
+  .evt-date{gap:4px}
+  .evt-kind select{width:179px}
+  .evt-shell select,.evt-shell input[type=number]{padding:0 5px}
+  .evt-filters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;gap:5px}
+  .evt-filters select,.evt-filters button{font-size:12px}
+  .evt-filters button{padding-inline:6px;gap:3px}
+  .evt-legend{gap:8px;margin-left:0}
+  .evt-track{height:37px}
+  .evt-rows button{grid-template-columns:minmax(0,1fr) auto}
+  .evt-rows .evt-glyph{display:none}
+  .evt-rows small,.evt-summary,.evt-axis{font-size:11px}
+  .evt-jumps{gap:5px}
+  .evt-jumps button{padding:0 6px;gap:4px}
+  .evt-jumps button:not(.primary) svg{display:none}
+  .evt-hero .evt-glyph{width:35px;height:35px}
+  .evt-hero{gap:7px}
+  .evt-hero h2{font-size:16px}
+  .evt-date-line{font-size:16px}
+  .evt-contacts button{padding-inline:1px;gap:4px}
+}
+.evt-duration{font-size:11px;color:var(--muted);padding:0 2px 10px}
+.evt-duration .evt-good{float:right}
+.evt-rail{position:relative;height:7px;background:#586c87;border-radius:3px;margin-bottom:10px}
+.evt-rail span,.evt-rail i{position:absolute;height:100%}
+.evt-rail i{background:var(--text);width:2px;top:-2px;height:11px}
+.evt-umbra{background:#a8a7de}
+.evt-inner{background:var(--gold)}
+.evt-lit{background:var(--teal);height:2px!important;top:10px}
+@media(max-width:570px){
+  .evt-filters{display:flex}
+  .evt-filters select{flex:auto;max-width:100%}
+  .evt-filters [data-visible]{flex-basis:45%}
+  .evt-filters [data-moon]{flex-basis:37%}
+}

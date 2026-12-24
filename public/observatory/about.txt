@@ -1,0 +1,29 @@
+카르틀란 천문대
+© 2024–2026 송준현 (Joon-Hyun Song). All rights reserved.
+
+카르틀란의 시각은 제국 원년을 0년으로 센다. 제전 30,000년 초부터 제후
+10,000년 초까지의 궤도표를 사용한다. 조회한 시각에 해당하는 궤도 요소를
+보간해 하간, 행성, 혜성의 위치를 구한다. 두 위성은 별도의 궤도 요소를
+사용한다. 관측 지점의 위도, 경도와 고도에 따라 관측 방향이 달라진다.
+
+성표에는 별 24,685개가 있다. 기본 관측지 여섯 곳은 500m 지형으로 구한
+지평선을 사용한다. 다른 지점의 기본값은 해발 0m, 평탄한 지평선이다.
+구름과 대기 굴절은 가시성 판정에 포함하지 않는다. 궤도와 천체를 확대하거나
+거리를 압축할 수 있으며, 표면과 대기의 질감은 이해를 돕기 위한 표현이다.
+
+축약 궤도표를 일별 궤도표와 비교한 표본에서 하간 방향의 차이는 최대
+0.00309도, 혜성은 최대 1.58도였다. 특정 지점에서 두 해 동안 대조한
+식·엄폐 1,062건의 극대 시각 차이는 최대 13.35초였다. 이 값은 조사한
+표본의 결과이며 모든 시기와 지역에서의 오차 상한을 뜻하지 않는다.
+
+개인 역법, 별자리, 관측지는 현재 브라우저에 저장된다. 웹 주소를 공유하면
+시각과 좌표, 관측 고도와 시각 유형이 포함된다.
+
+계산 엔진과 소프트웨어
+Khartlan Astro 1.1.0 · https://github.com/khartllan/khartllan.github.io/tree/main/observatory
+Pyodide 0.29.3 · Mozilla Public License 2.0
+https://github.com/pyodide/pyodide/tree/0.29.3
+https://www.mozilla.org/MPL/2.0/
+Python 3.13 · https://docs.python.org/3.13/license.html
+NumPy 2.2.5 · https://github.com/numpy/numpy/blob/v2.2.5/LICENSE.txt
+Noto Sans 및 Noto Sans KR · https://openfontlicense.org/

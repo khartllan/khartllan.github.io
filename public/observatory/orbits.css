@@ -1,0 +1,128 @@
+/* Scoped styling for the orbit atlas and sampled history. */
+.orb-view [hidden], .dyn-lab [hidden] {display:none!important}
+.orb-view,.dyn-lab {font-variant-numeric:tabular-nums;word-break:keep-all;color:var(--text)}
+.orb-view {display:grid;grid-template-columns:minmax(0,1fr) clamp(256px,21vw,304px);height:100%;min-height:430px}
+.orb-view button, .dyn-lab button {display:inline-flex;justify-content:center;align-items:center;gap:6px}
+.orb-stage {background:#08101d;isolation:isolate;position:relative;overflow:hidden;min-width:0}
+.orb-stage canvas {width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab;outline-offset:-4px}
+.orb-stage canvas:active {cursor:grabbing!important}
+.orb-tools {position:absolute;inset:16px 16px auto;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.orb-tabs,.orb-zoom {display:flex;padding:3px;background:#0b1522d9;box-shadow:0 4px 18px #02071340;backdrop-filter:blur(12px);border:1px solid #293849;border-radius:10px;gap:2px;pointer-events:auto}
+.orb-tabs button,.orb-zoom button {padding:0 12px;font-size:13px;height:31px}
+.orb-tabs button:not([aria-pressed=true]),.orb-zoom button {background:none;border-color:transparent;color:#bfd0df}
+.orb-tabs button:hover,.orb-zoom button:hover {background:var(--panel2);color:var(--text)}
+.orb-zoom {position:absolute;bottom:52px;right:16px;flex-direction:column}
+.orb-zoom button {width:32px;padding:0}
+.orb-caption {position:absolute;inset:auto 20px 16px;display:flex;justify-content:space-between;pointer-events:none;color:#b2c1d4;font-size:12px;line-height:1.5;gap:12px;text-shadow:0 1px 4px var(--bg)}
+.orb-msg {position:absolute;top:50%;left:10%;right:10%;text-align:center;color:var(--muted)}
+.orb-inspector {overflow:auto;min-width:0;padding:18px 19px;background:var(--panel);border-left:1px solid var(--line)}
+.orb-head,.orb-stat>div,.dyn-chart-head,.dyn-head,.dyn-sample {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.orb-head {margin-bottom:10px}
+.orb-head button {height:29px;padding:0 9px;font-size:12px}
+.orb-inspector select {font-size:15px;font-weight:600;width:100%;height:38px}
+.orb-stat {padding:12px 2px;color:var(--muted);font-size:12px}
+.orb-stat>div {min-height:27px}
+.orb-stat b {color:var(--text);font-weight:500;text-align:right;font-size:13px}
+.orb-globe {width:100%;color:var(--teal);font-size:13px}
+.orb-options {margin:18px 0 14px;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:8px 4px}
+.orb-options strong,.orb-options label:nth-last-child(-n+2) {grid-column:1/-1}
+.orb-options strong {font-size:13px;margin-bottom:2px}
+.orb-options label {display:flex;gap:7px;align-items:center;cursor:pointer;font-size:13px;min-height:23px;color:#c0cfe0}
+.orb-options label:has(input:checked) {color:var(--text)}
+.orb-options input {flex:none;width:15px;height:15px;margin:0;accent-color:var(--gold)}
+.orb-note,.dyn-note {font-size:12px;color:var(--muted);line-height:1.7}
+.dyn-lab {min-height:100%;max-width:1650px;margin:auto;padding:clamp(16px,2.3vw,36px);display:flex;flex-direction:column;gap:18px}
+.dyn-head {flex-wrap:wrap;gap:12px}
+.dyn-head h2 {font-size:22px;letter-spacing:-.5px}
+.dyn-tabs,.dyn-filters,.dyn-period,.dyn-presets,.dyn-picker,.dyn-picker label,.dyn-legend,.dyn-legend span,.dyn-values span {display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dyn-tabs {gap:4px}
+.dyn-tabs button {font-size:13px}
+.dyn-tabs button:not([aria-pressed=true]),.dyn-presets button {border-color:transparent;background:none;color:#b7c6d8}
+.dyn-tabs button:hover,.dyn-presets button:hover {background:var(--panel2);color:var(--text)}
+.dyn-filters {font-size:13px;color:var(--muted)}
+.dyn-presets {margin-left:auto;gap:0}
+.dyn-presets button {font-size:12px;padding:0 8px}
+.dyn-filters input,.dyn-filters select {min-width:0;font-size:13px;color:var(--text)}
+.dyn-period input {width:93px}
+.dyn-picker input {width:168px}
+.dyn-picker select {max-width:210px}
+.dyn-grid {display:grid;grid-template-columns:minmax(0,1fr) 248px;flex:1;gap:16px}
+.dyn-main,.dyn-inspect {min-width:0;overflow:hidden;background:var(--panel);border-radius:14px;border:1px solid var(--line);padding:20px}
+.dyn-main {display:flex;flex-direction:column;gap:12px}
+.dyn-chart-head h3 {font-size:17px}
+.dyn-chart-head p {font-size:12px;color:var(--muted);margin-top:5px}
+.dyn-chart-head button {font-size:12px;flex:none}
+.dyn-plot {position:relative;flex:1;min-height:235px}
+.dyn-plot canvas {width:100%;height:100%;position:absolute;inset:0;cursor:crosshair}
+.dyn-busy {position:absolute;top:38%;left:10%;right:10%;text-align:center;color:var(--muted);line-height:1.7}
+.dyn-legend {color:#ccd5e0;font-size:12px;gap:8px 18px}
+.dyn-legend span {gap:6px}
+.dyn-legend i,.dyn-values i {display:inline-block;width:9px;height:9px;border-radius:50%}
+.dyn-now::before {content:"";width:20px;border-top:1px dashed #8da8b8}
+.dyn-note {padding-top:11px;border-top:1px solid var(--line)}
+.dyn-inspect {display:flex;flex-direction:column;gap:14px;font-size:13px}
+.dyn-sample strong {font-size:16px}
+.dyn-sample button {height:30px;width:30px;padding:0}
+.dyn-values {display:flex;flex-direction:column;gap:10px}
+.dyn-values>div {display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between}
+.dyn-values span {font-size:12px;color:#c3d4e8}
+.dyn-values strong {font-weight:500;font-size:14px}
+.dyn-values>div:only-child {align-items:start;flex-direction:column}
+.dyn-values>div:only-child strong {font-size:23px;color:var(--gold)}
+.dyn-extrema {color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid var(--line);padding-top:13px;display:flex;flex-direction:column;gap:9px;margin-bottom:auto}
+.dyn-extrema button {padding:9px 12px;font-size:12px;display:flex;flex-direction:column;height:auto;align-items:start;gap:2px;background:#0d1622;border-color:var(--line)}
+.dyn-extrema button:hover {border-color:var(--gold)}
+.dyn-extrema span {color:var(--muted)}
+.dyn-extrema strong {font-size:15px;font-weight:500}
+.dyn-inspect button[data-jump] {width:100%;font-size:13px}
+@media(max-width:1030px){
+  .dyn-presets{margin:0}
+  .dyn-filters{gap:10px}
+  .dyn-grid{grid-template-columns:minmax(0,1fr) 226px}
+  .dyn-main,.dyn-inspect{padding:15px}
+  .dyn-plot{min-height:235px}
+}
+@media(max-width:800px){
+  .orb-view {grid-template-columns:minmax(0,1fr);height:auto;min-height:100%;grid-template-rows:clamp(240px,min(58dvh,100dvh - var(--head) - var(--foot) - 52px),650px) auto}
+  .orb-inspector {border:none;border-top:1px solid var(--line);overflow:visible;padding:15px 18px}
+  .orb-stat {display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));column-gap:26px}
+  .orb-tools {inset:9px 9px auto;gap:4px}
+  .orb-tabs button {font-size:12px;padding:0 9px}
+  .orb-zoom {right:9px;bottom:36px}
+  .orb-caption {inset:auto 10px 8px;font-size:11px}
+  .dyn-grid {grid-template-columns:1fr;gap:12px}
+  .dyn-lab {gap:12px;padding:14px}
+  .dyn-plot {min-height:clamp(220px,34dvh,350px)}
+  .dyn-extrema {display:grid;grid-template-columns:1fr 1fr}
+  .dyn-extrema p {grid-column:1/-1}
+  .dyn-lab .dyn-picker,.dyn-lab .dyn-period {width:100%}
+  .dyn-lab .dyn-picker select, .dyn-period input {flex:1}
+  .dyn-period input {width:0;min-width:0}
+}
+@media(max-width:530px){
+  .dyn-head {flex-direction:column;align-items:start}
+  .dyn-tabs {width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  .dyn-tabs button {padding:0 4px;font-size:12px}
+  .dyn-main,.dyn-inspect {padding:12px}
+  .dyn-picker select {max-width:100%;flex:auto}
+  .dyn-chart-head h3 {font-size:15px}
+  .dyn-chart-head p {font-size:11px}
+  .dyn-legend {font-size:11px;gap:6px 12px}
+  .dyn-extrema button {padding:8px}
+  .dyn-extrema strong {font-size:13px}
+}
+@media(max-width:380px) {
+  .orb-tabs button {padding:0 6px}
+  .dyn-tabs button {font-size:11px}
+}
+.orb-linear {display:flex;align-items:center;gap:8px}
+.orb-linear::before {content:"";width:var(--distance);height:7px;border-inline:1px solid currentColor;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat}
+@media(min-width:801px) and (max-height:870px){
+  .orb-inspector {padding-block:14px}
+  .orb-stat {padding-block:10px}
+  .orb-stat>div {min-height:25px}
+  .orb-options {margin-block:13px;gap:6px 2px;padding-top:12px}
+}
+@media(max-width:530px) {
+  .dyn-picker select {min-width:130px}
+}

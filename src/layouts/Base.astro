@@ -38,8 +38,9 @@ const canonical = new URL(canonicalPath, Astro.site);
       </a>
       <nav class="header-nav" aria-label="주 메뉴">
         <a href="/#atlas">세계 지도</a>
-        <a href="/canon/" aria-current={canonicalPath === '/canon/' ? 'page' : undefined}>판본 {current.version}</a>
-        <a class="search-link" href="/search/" aria-current={active === 'search' ? 'page' : undefined}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.6"/></svg>검색</a>
+        <a href="/observatory/">천문대</a>
+        <a href="/canon/" aria-current={canonicalPath === '/canon/' ? 'page' : undefined}>판본<span class="nav-version"> {current.version}</span></a>
+        <a class="search-link" href="/search/" aria-label="검색" aria-current={active === 'search' ? 'page' : undefined}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.6"/></svg><span>검색</span></a>
       </nav>
     </header>
     <nav class="subjects" aria-label="분야별 메뉴">

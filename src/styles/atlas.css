@@ -25,6 +25,11 @@
 .reading-layout.with-toc { grid-template-columns:190px minmax(0,1fr) 172px; gap:38px; }
 .article-header { padding:24px 0; margin-bottom:25px; }
 .article-header .edition-nav a:first-child { display:inline-block; background:var(--wash); color:var(--accent); padding:3px 10px; font-weight:600; border-radius:3px; }
+.observatory-links { margin-bottom:24px; padding:10px 16px; display:flex; align-items:center; flex-wrap:wrap; gap:0 24px; background:var(--wash); border-radius:5px; font-size:13px; color:var(--accent); }
+.observatory-links > a { font-weight:650; color:var(--ink); }
+.observatory-links div { display:flex; flex-wrap:wrap; gap:0 18px; }
+.observatory-links a { padding-block:6px; }
+.observatory-links a:hover { text-decoration:underline; }
 .document-tree a { font-size:13px; }
 .desktop-toc a { font-size:12px; }
 .preview { width:23%; max-width:180px; object-fit:contain; }
@@ -60,6 +65,11 @@
 .map-tools button { font-size:21px; line-height:1; color:#163e45; width:36px; padding:4px; background:#fffffff5; border-color:#9fbabd; box-shadow:0 1px 3px #254e5010; }
 .map-scale,.map-indicator:not(:empty) { position:absolute; bottom:12px; left:12px; background:#ffffffed; font-size:12px; padding:3px 7px; border-radius:3px; font-variant-numeric:tabular-nums; pointer-events:none; }
 .map-indicator:not(:empty) { bottom:auto; top:12px; max-width:80%; }
+.map-observer:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; padding:8px 12px; border-radius:0 0 5px 5px; background:var(--wash); }
+.map-sky { padding-block:5px; font-weight:650; color:var(--accent); }
+.map-sky:hover { text-decoration:underline; }
+.map-coordinates { font-variant-numeric:tabular-nums; }
+.map-hint { margin-left:auto; color:var(--body); font-size:12px; }
 .atlas-data { padding:14px 0; border-bottom:1px solid var(--line); }
 .map-info { color:var(--body); }
 .map-info strong { color:var(--ink); margin-right:1em; font-weight:650; }
@@ -105,6 +115,8 @@
   .map-tools button { width:32px; font-size:19px; }
   .map-scale,.map-indicator:not(:empty) { left:6px; bottom:5px; font-size:10px; }
   .map-key { gap:3px 5px; }
+  .map-observer:not([hidden]) { gap:0 9px; padding:6px 8px; }
+  .map-hint { margin-left:0; }
   .map-info strong { display:block; margin-bottom:4px; }
   .subject-grid { grid-template-columns:1fr; }
   .child-documents a { gap:12px; }

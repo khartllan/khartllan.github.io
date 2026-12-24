@@ -22,7 +22,7 @@ const { layer='relief', group='', compact=false } = Astro.props;
   </div>
   <div class="atlas-stage">
     <img class="map-base" src="/canon-assets/v2.1.0/relief.webp" alt="흐루스크룽·아울란·카탄칼의 지형" width="3600" height="1800"/>
-    <canvas tabindex="0" hidden aria-label="세계 지도. 드래그 또는 화살표로 이동, 더하기와 빼기로 확대와 축소"></canvas>
+    <canvas tabindex="0" hidden aria-label="세계 지도. 드래그 또는 화살표로 이동, 더하기와 빼기로 확대와 축소. 지도를 누르거나 가운데로 이동해 관측지 선택"></canvas>
     <div class="map-tools">
       <button type="button" class="zoom-in" aria-label="지도 확대">+</button>
       <button type="button" class="zoom-out" aria-label="지도 축소">−</button>
@@ -30,6 +30,11 @@ const { layer='relief', group='', compact=false } = Astro.props;
     </div>
     <span class="map-indicator" aria-live="polite"></span>
     <span class="map-scale"></span>
+  </div>
+  <div class="map-observer" hidden>
+    <a class="map-sky">이곳에서 하늘 보기 <span aria-hidden="true">→</span></a>
+    <span class="map-coordinates"></span>
+    <span class="map-hint">지도를 누르면 관측 지점을 지정할 수 있습니다.</span>
   </div>
   <div class="atlas-data">
     <a class="map-read" hidden></a>

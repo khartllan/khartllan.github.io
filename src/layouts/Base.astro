@@ -37,7 +37,7 @@ const canonical = new URL(canonicalPath, Astro.site);
         <span>Khartllan<span class="brand-subtitle">카르틀란</span></span>
       </a>
       <nav class="header-nav" aria-label="주 메뉴">
-        <a href="/" aria-current={active === 'home' ? 'page' : undefined}>세계 지도</a>
+        <a href="/#atlas">세계 지도</a>
         <a href="/canon/" aria-current={canonicalPath === '/canon/' ? 'page' : undefined}>판본 {current.version}</a>
         <a class="search-link" href="/search/" aria-current={active === 'search' ? 'page' : undefined}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.6"/></svg>검색</a>
       </nav>

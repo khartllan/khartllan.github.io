@@ -1,0 +1,87 @@
+.orbit-hero {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) clamp(305px,30vw,550px);
+  min-height:clamp(510px,48vw,800px); color:#f7fafc; background:#030913;
+  --sea:#a4e5da; --hero-line:#afdaee38; overflow:hidden;
+}
+.orbit-hero > .orbit-render, .orbit-poster, .starfield {
+  position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;
+}
+.orbit-poster { object-fit:cover; object-position:53% center; }
+.orbit-scene { position:relative; overflow:hidden; background:radial-gradient(ellipse at 26% 30%,#102438,#030812 78%); }
+.orbit-title { position:absolute; z-index:2; left:clamp(36px,6vw,136px); bottom:6.5%; text-shadow:0 2px 25px #000e; }
+.orbit-title p { font-size:clamp(10px,1vw,15px); color:#cee8eb; font-weight:500; text-transform:uppercase; letter-spacing:.28em; margin:0 0 5px; }
+.orbit-title h1 { font-size:clamp(43px,5.15vw,91px); font-weight:620; letter-spacing:-.045em; line-height:1.17; margin:0 0 .35em; }
+.orbit-title a { display:inline-flex; align-items:center; gap:12px; color:#e7eef5; font-weight:500; font-size:14px; }
+.orbit-hero a:hover { color:var(--sea); }
+.orbit-title a span, .orbit-open span { font-size:1.22em; line-height:1; color:var(--sea); }
+.orbit-body { position:absolute; left:55%; top:42.5%; height:67%; max-width:60%; aspect-ratio:1; transform:translate(-50%,-50%); }
+.orbit-hero button { border:none; background:transparent; color:inherit; }
+.orbit-toggle { position:absolute; z-index:2; right:25px; bottom:25px; border-radius:50%; padding:0; width:44px; height:44px; display:grid; place-items:center; }
+.orbit-hero .orbit-toggle { background:#050d1a94; border:1px solid #d7efff62; }
+.orbit-hero .orbit-toggle:hover { background:#294251b0; }
+.orbit-toggle svg { width:17px; height:17px; }
+.orbit-hero[data-state=paused] .pause,.orbit-hero[data-state=playing] .play,
+.orbit-hero[data-state=static] :is(.orbit-toggle, .orbit-tabs, .orbit-render),
+.orbit-hero:not([data-state=static]) :is(.orbit-poster, .orbit-map-poster) { display:none; }
+.orbit-hero :is(button,a):focus-visible { outline:2px solid var(--sea); outline-offset:4px; }
+.orbit-detail {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(10px,1.8vw,36px);
+  background:radial-gradient(ellipse at 50% 36%,#142d39 0%,#0b1a29 57%,#091622); border-left:1px solid var(--hero-line);
+  padding:clamp(20px,2.25vw,48px) 0;
+}
+.orbit-sample { width:min(77%,25vw,425px); min-width:218px; aspect-ratio:1; position:relative; display:grid; place-items:center; }
+.orbit-sample::before { content:""; position:absolute; inset:0; border:1px solid #83bbcc38; border-radius:50%; }
+.orbit-disc { width:91%; aspect-ratio:1; }
+.orbit-map-poster { display:block; width:100%; height:100%; border-radius:50%; }
+.orbit-copy { width:min(73%,390px); position:relative; z-index:2; }
+.orbit-heading, .orbit-limits { display:flex; justify-content:space-between; align-items:baseline; }
+.orbit-label { line-height:1.4; font-size:clamp(21px,1.8vw,30px); font-weight:610; letter-spacing:-.035em; margin:0; }
+.orbit-number { color:#a4bcc8; font-size:12px; letter-spacing:.1em; font-variant-numeric:tabular-nums; }
+.orbit-measure { font-size:13px; margin:6px 0 10px; color:#c7d8e2; }
+.orbit-legend { height:6px; background:linear-gradient(90deg,#92b99a,#bed09e,#e3d8a7,#d6b07b,#b87d56,#946558,#c6a89b,#f1e8dd); }
+[data-mode="bio"] .orbit-legend { background:linear-gradient(90deg,#267e83,#44be9a,#bdde72,#ffca56,#f47842,#f05d68); }
+[data-mode="temperature"] .orbit-legend { background:linear-gradient(90deg,#574486,#5870ab,#7eacd0,#bbd8df,#fbf3ca,#f5cc83,#ed8755,#b43e36); }
+.orbit-limits { color:#bbced8; font-size:12px; padding:4px 0 16px; }
+.orbit-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; font-size:14px; }
+.orbit-tabs button { color:#b6cbd7; padding:7px 0; border-bottom:2px solid var(--hero-line); }
+.orbit-tabs button:hover { background:#ffffff09; color:white; }
+.orbit-tabs [aria-pressed=true] { border-color:var(--sea); color:var(--sea); font-weight:650; }
+.orbit-open { font-size:14px; font-weight:550; display:flex; align-items:center; gap:14px; justify-content:space-between; margin-top:22px; }
+.scene-note { display:flex; justify-content:space-between; flex-wrap:wrap; gap:7px; font-size:12px; color:#607179; line-height:1.7; padding:15px 0; border-bottom:1px solid var(--line); }
+.scene-note a { color:var(--accent); }
+.project-intro { display:grid; grid-template-columns:32% 1fr; gap:2%; padding:clamp(50px,6vw,100px) 0; border-bottom:1px solid var(--line); }
+.project-intro h2 { font-size:clamp(23px,2vw,36px); line-height:1.45; font-weight:660; margin:0; letter-spacing:-.045em; }
+.project-intro header p { font-size:14px; color:var(--muted); margin:12px 0; }
+.project-text { font-size:clamp(16px,1.22vw,18px); line-height:2; color:#243e43; }
+.project-text p { margin:0 0 1.25em; }
+.project-text p:last-child { margin:0; }
+.home-main .atlas-heading h2 { margin:8px 0; font-size:clamp(22px,2vw,32px); letter-spacing:-.05em; }
+@media(min-width:1750px) { .orbit-body { left:51%; } .orbit-title { left:10%; } }
+@media(max-width:1000px) {
+  .orbit-title { left:6%; bottom:6%; }
+  .orbit-body { top:40%; height:61%; }
+  .project-intro { display:block; }
+  .project-intro header { display:flex; gap:16px; align-items:baseline; margin-bottom:18px; }
+}
+@media(max-width:760px) {
+  .orbit-hero { display:block; min-height:0; }
+  .orbit-scene { height:clamp(352px,94vw,518px); }
+  .orbit-body { height:58%; max-width:61%; top:39%; left:54%; }
+  .orbit-detail { flex-direction:row; gap:4%; justify-content:center; padding:22px 0; border:0; border-top:1px solid var(--hero-line); }
+  .orbit-sample { min-width:0; width:min(42%,216px); }
+  .orbit-copy { width:44%; }
+  .orbit-label { font-size:18px; }
+  .orbit-number,.orbit-limits { font-size:10px; }
+  .orbit-measure { font-size:11px; margin:3px 0 8px; }
+  .orbit-limits { padding-bottom:2px; }
+  .orbit-open { font-size:12px; margin-top:12px; }
+  .orbit-title { left:6%; bottom:5.5%; }
+  .orbit-title h1 { font-size:clamp(36px,9vw,48px); margin-bottom:9px; }
+  .orbit-title a { font-size:12px; }
+  .orbit-toggle { right:18px; bottom:18px; }
+  .orbit-tabs { font-size:12px; }
+  .project-intro { padding:36px 0; }
+  .project-text { font-size:15px; line-height:1.9; }
+  .scene-note { font-size:11px; }
+}
+@media(max-width:370px) { .orbit-number { display:none; } }

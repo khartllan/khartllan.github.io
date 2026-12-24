@@ -1,33 +1,46 @@
 ---
+import OrbitHero from './OrbitHero.astro';
+import { Content as Introduction } from './project.md';
 import Base from '../layouts/Base.astro';
 import WorldMap from './WorldMap.astro';
 import { childrenOf, home } from '../lib/documents';
 const topics = childrenOf('').map(section=>({section, pages:childrenOf(section.slug)}));
 ---
 <Base title="카르틀란" description={home.summary} active="home">
-  <main class="home-main" id="main" tabindex="-1">
-    <div class="atlas-heading">
-      <h1>카르틀란</h1>
-      <nav aria-label="주제 지도">
-        <a href="#atlas" data-mode="relief" aria-current="true">지형</a>
-        <a href="#atlas" data-mode="climate">기후대</a>
-        <a href="#atlas" data-mode="rivers">수계</a>
-        <a href="#atlas" data-mode="vegetation">식생</a>
-        <a href="#atlas" data-mode="bio">생물</a>
-        <a href="#atlas" data-mode="ore">자원</a>
-      </nav>
-    </div>
-    <WorldMap />
-    <section class="subject-index" aria-labelledby="index-title">
-      <h2 id="index-title">분야별 문서</h2>
-      <div class="subject-grid">
-        {topics.map(({section, pages})=><section>
-          <h3><a href={section.href}>{section.title} <span aria-hidden="true">→</span></a></h3>
-          <p>{section.summary}</p>
-          <ul>{pages.slice(0,5).map(doc=><li><a href={doc.href}>{doc.title}</a></li>)}
-          {pages.length>5 && <li><a href={section.href}>전체 {pages.length}편</a></li>}</ul>
-        </section>)}
+  <main id="main" tabindex="-1">
+    <OrbitHero />
+    <div class="home-main">
+      <div class="scene-note"><span><a href="/astronomy/system">하간 항성계</a>　·　<a href="/astronomy/satellites">아르샬릭과 누살렌테</a></span><span>천체의 크기와 거리, 운동 속도는 화면에 맞춰 조정했습니다.</span></div>
+      <section class="project-intro" id="project" aria-labelledby="intro-title">
+        <header>
+          <h2 id="intro-title">프로젝트 카르틀란</h2>
+          <p>송준현</p>
+        </header>
+        <div class="project-text"><Introduction /></div>
+      </section>
+      <div class="atlas-heading">
+        <h2>카르틀란 세계 지도</h2>
+        <nav aria-label="주제 지도">
+          <a href="#atlas" data-mode="relief" aria-current="true">지형</a>
+          <a href="#atlas" data-mode="climate">기후대</a>
+          <a href="#atlas" data-mode="rivers">수계</a>
+          <a href="#atlas" data-mode="vegetation">식생</a>
+          <a href="#atlas" data-mode="bio">생물</a>
+          <a href="#atlas" data-mode="ore">자원</a>
+        </nav>
       </div>
-    </section>
+      <WorldMap />
+      <section class="subject-index" aria-labelledby="index-title">
+        <h2 id="index-title">분야별 문서</h2>
+        <div class="subject-grid">
+          {topics.map(({section, pages})=><section>
+            <h3><a href={section.href}>{section.title} <span aria-hidden="true">→</span></a></h3>
+            <p>{section.summary}</p>
+            <ul>{pages.slice(0,5).map(doc=><li><a href={doc.href}>{doc.title}</a></li>)}
+            {pages.length>5 && <li><a href={section.href}>전체 {pages.length}편</a></li>}</ul>
+          </section>)}
+        </div>
+      </section>
+    </div>
   </main>
 </Base>

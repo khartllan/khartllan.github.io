@@ -1,0 +1,47 @@
+---
+import '../styles/orbit.css';
+---
+<section class="orbit-hero" data-state="static" data-mode="relief" aria-labelledby="planet-name">
+  <div class="orbit-scene">
+    <canvas class="starfield" aria-hidden="true"></canvas>
+    <picture>
+      <source media="(max-width: 920px)" srcset="/orbit/portrait.webp" />
+      <img class="orbit-poster" fetchpriority="high" alt="하간의 빛을 받는 카르틀란과 두 위성" src="/orbit/sky.webp" />
+    </picture>
+    <div class="orbit-body" aria-hidden="true"></div>
+    <div class="orbit-title">
+      <p lang="en">Project Khartllan</p>
+      <h1 id="planet-name">카르틀란</h1>
+      <a href="#project">프로젝트 소개 <span aria-hidden="true">↓</span></a>
+    </div>
+    <button class="orbit-toggle" type="button" aria-label="자전과 공전 일시 정지" title="자전과 공전 일시 정지">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="play" d="M6 4l14 8-14 8z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="orbit-detail">
+    <div class="orbit-sample">
+      <div class="orbit-disc"><img class="orbit-map-poster" src="/orbit/disk.webp" alt="" /></div>
+    </div>
+    <div class="orbit-copy">
+      <div class="orbit-heading">
+        <h2 class="orbit-label">지형도</h2>
+        <span class="orbit-number" aria-hidden="true">01 / 03</span>
+      </div>
+      <p class="orbit-measure">해발고도 · m</p>
+      <div class="orbit-legend" aria-hidden="true"></div>
+      <div class="orbit-limits"><span>0</span><span>6,000 이상</span></div>
+      <div class="orbit-tabs" role="group" aria-label="회전 지도 선택">
+        {['지형','생물','기온'].map((name,i)=><button type="button" class="orbit-mode" aria-pressed={i===0?'true':'false'}>{name}</button>)}
+      </div>
+      <a class="orbit-open" href="#atlas">세계 지도 열기 <span aria-hidden="true">↘</span></a>
+    </div>
+  </div>
+  <canvas class="orbit-render" role="img" aria-label="하간의 빛을 받으며 자전하는 카르틀란과 그 주위를 도는 아르샬릭·누살렌테. 작은 구에는 같은 방향의 지형, 생물 분포, 기온이 표시됩니다."></canvas>
+</section>
+<script>
+  import { startOrbit } from '../lib/orbit';
+  const hero = document.querySelector<HTMLElement>('.orbit-hero');
+  if (hero) startOrbit(hero);
+</script>

@@ -1,3 +1,4 @@
+import introduction from '../components/project.md?raw';
 import type { MarkdownInstance } from 'astro';
 
 type Frontmatter = { title: string; order?: number; draft?: boolean };
@@ -24,13 +25,13 @@ export const documents: Document[] = Object.entries(modules)
     const path = file.replace('../../content/', '').replace(/\.md$/, '');
     const isIndex = path === 'index' || path.endsWith('/index');
     const slug = (isIndex ? path.replace(/(^|\/)index$/, '') : path).replace(/\s/g, '-');
-    const raw = markdown.rawContent();
+    const raw = slug ? markdown.rawContent() : introduction;
     const paragraph = raw.replace(/^#{1,6}\s+.*$/gm, '').split(/\n\s*\n/)
       .find((part) => part.trim() && !part.trim().startsWith('![') && !/^\[\^/.test(part.trim()));
     return {
       slug, href: slug ? `/${slug}${isIndex ? '/' : ''}` : '/',
-      title: markdown.frontmatter.title,
-      summary: paragraph ? plainText(paragraph).slice(0, 155) : '작성 중인 문서입니다.',
+      title: slug ? markdown.frontmatter.title : '프로젝트 카르틀란',
+      summary: !slug ? '하간을 공전하는 두 번째 행성 카르틀란에서 약 2만 5천 년에 걸쳐 다섯 지성 종족의 문명이 흥망성쇠를 거듭했습니다.' : paragraph ? plainText(paragraph).slice(0, 155) : '작성 중인 문서입니다.',
       text: plainText(raw), parent: slug ? slug.split('/').slice(0, -1).join('/') : null,
       order: Number.isFinite(markdown.frontmatter.order) ? Number(markdown.frontmatter.order) : Infinity,
       isIndex, markdown,

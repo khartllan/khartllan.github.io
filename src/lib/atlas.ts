@@ -6,7 +6,9 @@ const atlasRoot = '/canon-assets/v2.1.0/';
 type Hazard=[string,string,number,number];
 const linkTo=(path:string,name:string)=>path+'#'+name.replaceAll('·','').replaceAll(' ','-');
 const chostlo = [-20,28,5];
-const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12],chostlo];
+const northeastAullan = [45,-10,6.3];
+const westHruskrung = [-141,17,7];
+const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12],chostlo,northeastAullan,westHruskrung,[-87,22,7.5]];
 type Overlay = HTMLCanvasElement | HTMLImageElement;
 const cache = new Map<string,Promise<ArrayBuffer>>();
 function bytes(path:string) {
@@ -179,12 +181,16 @@ function init(root:HTMLElement) {
     const seq=++epoch, kind=layer.value;
     const bio=kind==='bio',ore=kind==='ore',risk=kind==='hazards',spread=kind==='precivil';
     const period=era.value, who=people.value;
+    const mollobolgeu=who==='mollobolgeu';
+    const northeastExpansion=period==='early' && (who==='all'||mollobolgeu);
+    const west=who==='hawia'||who==='sseukuuhu';
+    const shortcut=mollobolgeu?'아울란 북동부':west?'흐루스크룽 서부':'초스틀로';
     indicator.textContent='지도를 불러오는 중';
     el('.map-era-wrap').hidden=el('.map-people-wrap').hidden=!spread;
     el('.map-family-wrap').hidden=!bio;
     el('.map-type-wrap').hidden=!(bio||ore||risk);
     fit.hidden=!(bio||ore||risk||spread);
-    fit.textContent=spread?'초스틀로 확대':risk?'취약 지역 확대':'분포 중심 확대';
+    fit.textContent=spread?shortcut+' 확대':risk?'취약 지역 확대':'분포 중심 확대';
     read.hidden=true;
     let route='';
     const first=mode==='layer';
@@ -202,7 +208,7 @@ function init(root:HTMLElement) {
       let final=pic;
       if (spread) {
         overlay=range;
-        where=chostlo;
+        where=mollobolgeu?northeastAullan:west?westHruskrung:chostlo;
         title=era.selectedOptions[0].text+' · '+people.selectedOptions[0].text;
         note='이 시기까지 확인된 생활권을 모두 합쳐 표시했습니다. 특정 시점의 인구 분포나 국경을 뜻하지 않습니다.';
         if (who==='all') note+=' 빗금은 여러 종족의 생활권이 겹친 곳입니다.';
@@ -213,10 +219,19 @@ function init(root:HTMLElement) {
             ? ' 원고대에 카주빈은 초스틀로 북쪽에서 트하카트강 쪽으로 생활권을 넓혔습니다.'
             : ' 상고대 초기에는 이미 트하카트강 근처에 카주빈이 살았습니다.';
         }
+        if (northeastExpansion) {
+          note+=' 상고대 말에는 아랑상가르 몰로볼그의 생활권이 아울란 북동부까지 넓어졌습니다.';
+        } else if (mollobolgeu) {
+          note+=' 아울란의 아랑상가르 몰로볼그는 산맥 북사면에, 나이유마 계통은 저지대 호숫가에 자리 잡았습니다.';
+        }
+        if (who==='hawia') note+=' 아누하치신은 서부에서 동진했고, 동부 하위아는 고원 동쪽의 하천을 따라 남진했습니다.';
+        if (who==='sseukuuhu') note+=' 서부 쓰쿠우후는 북상했으나 선사시대 말에는 아직 아누하치신의 생활권과 맞닿지 않았습니다.';
+        if (mollobolgeu) note+=' 나이유마 계통은 역사시대에 별도로 남동쪽 고지에 올랐습니다.';
         for (const option of people.options) {
           if (option.dataset.color && (who==='all'||who===option.value)) keys.push([option.text,option.dataset.color]);
         }
-        if (location.pathname!=='/history/expansion') route='/history/expansion';
+        if (mollobolgeu) route=root.dataset.aullanRoutes!;
+        else if (location.pathname!=='/history/expansion') route='/history/expansion';
       } else if (bio) {
         if(!guide.length)guide=await json<Group[]>('species');
         if(seq!==epoch)return;
@@ -293,7 +308,7 @@ function init(root:HTMLElement) {
       intro.append(heading,document.createTextNode(note));legend(keys,!spread&&!bio&&!ore&&kind!=='relief');
       if(route) {
         read.href=route;
-        read.textContent='본문 보기 →';
+        read.textContent=spread&&mollobolgeu?'아울란의 두 확산 경로 →':'본문 보기 →';
         read.hidden=false;
       }
       resize();if(target){root.scrollIntoView({block:'start'});canvas.focus({preventScroll:true});}
@@ -323,7 +338,8 @@ function init(root:HTMLElement) {
   region.onchange=()=>jump(regions[region.selectedIndex]);
   fit.onclick=()=>{
     if (!focus.length) return;
-    region.value=focus===chostlo?String(regions.indexOf(chostlo)):'';
+    const index=regions.indexOf(focus);
+    region.value=index<0?'':String(index);
     jump(focus);
   };
   el('.zoom-in').onclick=()=>magnify(1.65);el('.zoom-out').onclick=()=>magnify(1/1.65);

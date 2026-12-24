@@ -1,14 +1,15 @@
 ---
 interface Props { layer?: string; group?: string; people?: string; compact?: boolean; }
 const { layer='relief', group='', people, compact=false } = Astro.props;
-const rangeRoot = '/canon-assets/v2.2.0/';
+const rangeRoot = '/canon-assets/v2.3.0/';
+const aullanRoutes = '/people/mollobolgeu#아울란의-두-확산-경로';
 const peoples = [
   ['aasse','아아쎄','#17834f'], ['hawia','하위아','#c06a11'], ['mollobolgeu','몰로볼그','#6742bc'],
   ['sseukuuhu','쓰쿠우후','#1767af'], ['kajubin','카주빈','#ae287d'],
 ] as const;
 const initial = peoples.find(([id]) => id === people);
 ---
-<section class:list={['atlas', {compact}]} id="atlas" data-layer={layer} data-group={group} data-range-root={rangeRoot} aria-label="카르틀란 지도">
+<section class:list={['atlas', {compact}]} id="atlas" data-layer={layer} data-group={group} data-range-root={rangeRoot} data-aullan-routes={aullanRoutes} aria-label="카르틀란 지도">
   <div class="atlas-controls">
     <label><span>지도</span><select class="map-layer" aria-label="지도 종류">
       <option value="relief">지형</option><option value="climate">기후대</option><option value="temperature">기온</option>
@@ -30,6 +31,8 @@ const initial = peoples.find(([id]) => id === people);
       <option value="0">세계 전체</option><option value="1">흐루스크룽</option><option value="2">카탄칼</option>
       <option value="3">아울란</option><option value="4">나신기로</option><option value="5">나이유마</option>
       <option value="6">탄깜 해안</option><option value="7">스킵다울강 일대</option><option value="8">초스틀로 산맥</option>
+      <option value="9">아울란 북동부</option>
+      <option value="10">흐루스크룽 서부</option><option value="11">흐루스크룽 동부 하천권</option>
       <option value="" disabled>직접 이동</option>
     </select></label>
     <button type="button" class="map-fit" hidden>분포 중심 확대</button>
@@ -61,6 +64,7 @@ const initial = peoples.find(([id]) => id === people);
     {layer === 'precivil' ? <>
       <div class="map-key">{(initial ? [initial] : peoples).map(([,name,color]) => <span><i style={{backgroundColor:color}}></i>{name}</span>)}</div>
       선사시대 말까지 확인된 생활권을 표시했습니다. { !initial && '빗금은 여러 종족의 생활권이 겹친 곳입니다.' }
+      {(!initial || people === 'mollobolgeu') && <a href={aullanRoutes}>아울란 몰로볼그의 두 확산 경로 보기 →</a>}
     </> : '위 그림은 지형도입니다.'} 지도 선택과 확대는 자바스크립트가 필요합니다. 본문의 분포도와 지역 확대도는 그대로 읽을 수 있습니다.
   </noscript>
 </section>

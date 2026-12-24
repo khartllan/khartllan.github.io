@@ -43,3 +43,17 @@ test('archived people and history chapters keep their links and plates without J
     }
   } finally { await page.close(); }
 });
+
+test('the original v2.2.0 expansion and all three revised accounts keep their earlier maps', async ({ page }) => {
+  const prefix='/editions/v2.2.0';
+  await page.goto(prefix+'/');
+  const links=await page.locator('article .prose a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
+  expect(links).toHaveLength(66);
+  for (const path of ['/history/expansion','/people/hawia','/people/mollobolgeu','/people/sseukuuhu']) {
+    expect(links).toContain(prefix+path);
+    expect((await page.goto(prefix+path))?.ok()).toBeTruthy();
+    await expect(page.locator('.prose img').first()).toHaveAttribute('src', /^\/canon-assets\/v2\.2\.0\//);
+    await expect(page.locator('.prose img[src*="/v2.3.0/"]')).toHaveCount(0);
+    await expect(page.locator('.edition-nav a').last()).toHaveAttribute('href', path);
+  }
+});

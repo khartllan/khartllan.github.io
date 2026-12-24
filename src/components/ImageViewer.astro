@@ -1,0 +1,37 @@
+<dialog class="figure-viewer" aria-labelledby="figure-caption">
+  <header><span id="figure-caption"></span><a href="#" target="_blank" rel="noopener">원본 보기 ↗</a><button type="button" autofocus>닫기</button></header>
+  <div class="figure-scroll"><img alt="" /></div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.figure-viewer')!;
+  const caption = dialog.querySelector('span')!;
+  const source = dialog.querySelector('a')!;
+  const enlarged = dialog.querySelector('img')!;
+  const area = dialog.querySelector('.figure-scroll')!;
+  const close = dialog.querySelector('button')!;
+  close.onclick = () => dialog.close();
+  dialog.addEventListener('click', e=>{ if(e.target === dialog)dialog.close(); });
+  dialog.onclose = ()=>document.documentElement.classList.remove('map-open');
+  enlarged.onclick = ()=>enlarged.classList.toggle('actual-size');
+  document.querySelectorAll<HTMLImageElement>('.prose img[src^="/canon-assets/"]').forEach((img,i)=>{
+    if(i>0)img.loading='lazy';
+    if(img.parentElement?.closest('a'))return;
+    const link=document.createElement('a');
+    link.className='enlarge';
+    link.href=img.src;
+    link.setAttribute('aria-label',img.alt+' 확대');
+    link.setAttribute('aria-haspopup','dialog');
+    img.replaceWith(link);
+    link.append(img);
+    link.onclick=e=>{
+      if (e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      source.href=enlarged.src=img.src;
+      enlarged.alt=caption.textContent=img.alt;
+      enlarged.classList.remove('actual-size');
+      document.documentElement.classList.add('map-open');
+      dialog.showModal();
+      area.scrollTo(0,0);
+    };
+  });
+</script>

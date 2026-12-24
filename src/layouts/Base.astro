@@ -2,6 +2,9 @@
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/noto-sans-kr';
 import '../styles/global.css';
+import '../styles/atlas.css';
+import { childrenOf } from '../lib/documents';
+const subjects = childrenOf('');
 import { current } from '../lib/editions';
 interface Props { title: string; description?: string; canonicalPath?: string; active?: 'home' | 'documents' | 'search'; }
 const { title, description = '카르틀란은 다섯 지성 종족이 살아가던 행성입니다. 그들의 언어와 이야기를 기록합니다.', canonicalPath = Astro.url.pathname, active } = Astro.props;
@@ -34,12 +37,15 @@ const canonical = new URL(canonicalPath, Astro.site);
         <span>Khartllan<span class="brand-subtitle">카르틀란</span></span>
       </a>
       <nav class="header-nav" aria-label="주 메뉴">
-        <a href="/" aria-current={active === 'home' ? 'page' : undefined}>세계 소개</a>
-        <a href="/canon/" aria-current={canonicalPath === '/canon/' ? 'page' : undefined}>정사</a>
-        <a href="/인공어/" aria-current={active === 'documents' && canonicalPath !== '/canon/' ? 'true' : undefined}>인공어</a>
+        <a href="/" aria-current={active === 'home' ? 'page' : undefined}>세계 지도</a>
+        <a href="/canon/" aria-current={canonicalPath === '/canon/' ? 'page' : undefined}>판본 {current.version}</a>
         <a class="search-link" href="/search/" aria-current={active === 'search' ? 'page' : undefined}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.6"/></svg>검색</a>
       </nav>
     </header>
+    <nav class="subjects" aria-label="분야별 메뉴">
+      <div class="subject-links">{subjects.map(d=><a href={d.href} aria-current={canonicalPath.startsWith(d.href)?'true':undefined}>{d.title}</a>)}</div>
+      <details><summary>분야별 메뉴</summary><div>{subjects.map(d=><a href={d.href} aria-current={canonicalPath.startsWith(d.href)?'true':undefined}>{d.title}</a>)}</div></details>
+    </nav>
     <slot />
     <footer class="site-footer">
       <div class="rights-line">

@@ -26,7 +26,7 @@ export const documents: Document[] = Object.entries(modules)
     const slug = (isIndex ? path.replace(/(^|\/)index$/, '') : path).replace(/\s/g, '-');
     const raw = markdown.rawContent();
     const paragraph = raw.replace(/^#{1,6}\s+.*$/gm, '').split(/\n\s*\n/)
-      .find((part) => part.trim() && !/^\[\^/.test(part.trim()));
+      .find((part) => part.trim() && !part.trim().startsWith('![') && !/^\[\^/.test(part.trim()));
     return {
       slug, href: slug ? `/${slug}${isIndex ? '/' : ''}` : '/',
       title: markdown.frontmatter.title,
@@ -37,8 +37,8 @@ export const documents: Document[] = Object.entries(modules)
     };
   });
 export function childrenOf(slug: string): Document[] {
-  return documents.filter((doc) => doc.parent === slug)
-    .sort((a, b) => Number(b.isIndex) - Number(a.isIndex) || a.order - b.order || a.title.localeCompare(b.title, 'ko'));
+  return documents.filter((doc) => doc.parent === slug && doc.slug !== 'canon')
+    .sort((a, b) => Number(a.slug === '인공어') - Number(b.slug === '인공어') || Number(b.isIndex) - Number(a.isIndex) || a.order - b.order || a.title.localeCompare(b.title, 'ko'));
 }
 export function descendantsOf(slug: string): Document[] {
   return childrenOf(slug).flatMap((doc) => [doc, ...descendantsOf(doc.slug)]);
@@ -50,3 +50,7 @@ export function ancestorsOf(doc: Document): Document[] {
   return [home, ...parts.slice(0, -1).map((_, i) => documents.find((item) => item.slug === parts.slice(0, i + 1).join('/'))).filter((item): item is Document => !!item)];
 }
 export const xmlEscape = (value: string) => value.replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]!);
+
+export function thumbnail(doc: Document) {
+  return doc.markdown.rawContent().match(/!\[[^\]]*\]\((\/canon-assets\/[^)]+)\)/)?.[1];
+}

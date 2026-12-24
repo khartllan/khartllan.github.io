@@ -1,0 +1,43 @@
+---
+interface Props { layer?: string; group?: string; compact?: boolean; }
+const { layer='relief', group='', compact=false } = Astro.props;
+---
+<section class:list={['atlas', {compact}]} id="atlas" data-layer={layer} data-group={group} aria-label="카르틀란 지도">
+  <div class="atlas-controls">
+    <label><span>지도</span><select class="map-layer" aria-label="지도 종류">
+      <option value="relief">지형</option><option value="climate">기후대</option><option value="temperature">기온</option>
+      <option value="rainfall">강수량</option><option value="rivers">수계</option><option value="vegetation">식생</option>
+      <option value="soil">토양</option><option value="rocks">지질</option><option value="hazards">자연재해</option>
+      <option value="ore">자원 산지</option><option value="bio">생물 서식 적합지</option>
+    </select></label>
+    <label class="map-family-wrap" hidden><span>분류</span><select aria-label="생물 분류" class="map-family"></select></label>
+    <label class="map-type-wrap" hidden><span>유형</span><select aria-label="세부 유형" class="map-type"></select></label>
+    <label><span>지역</span><select aria-label="지도 지역" class="map-region">
+      <option value="0">세계 전체</option><option value="1">흐루스크룽</option><option value="2">카탄칼</option>
+      <option value="3">아울란</option><option value="4">나신기로</option><option value="5">나이유마</option>
+      <option value="6">탄깜 해안</option><option value="7">스킵다울강 일대</option><option value="" disabled>직접 이동</option>
+    </select></label>
+    <button type="button" class="map-fit" hidden>분포 중심 확대</button>
+    <button type="button" class="map-expand" aria-pressed="false">크게 보기</button>
+  </div>
+  <div class="atlas-stage">
+    <img class="map-base" src="/canon-assets/v2.1.0/relief.webp" alt="흐루스크룽·아울란·카탄칼의 지형" width="3600" height="1800"/>
+    <canvas tabindex="0" hidden aria-label="세계 지도. 드래그 또는 화살표로 이동, 더하기와 빼기로 확대와 축소"></canvas>
+    <div class="map-tools">
+      <button type="button" class="zoom-in" aria-label="지도 확대">+</button>
+      <button type="button" class="zoom-out" aria-label="지도 축소">−</button>
+      <button type="button" class="zoom-reset" aria-label="지도 초기화" title="지도 초기화">↺</button>
+    </div>
+    <span class="map-indicator" aria-live="polite"></span>
+    <span class="map-scale"></span>
+  </div>
+  <div class="atlas-data">
+    <a class="map-read" hidden></a>
+    <div class="map-info" role="status"></div>
+    <div class="map-key"></div>
+  </div>
+  <noscript>위 그림은 지형도입니다. 지도 선택과 확대는 자바스크립트가 필요합니다. 본문의 분포도와 지역 확대도는 그대로 읽을 수 있습니다.</noscript>
+</section>
+<script>
+  import '../lib/atlas';
+</script>

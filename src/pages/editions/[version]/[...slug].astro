@@ -1,0 +1,37 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ImageViewer from '../../../components/ImageViewer.astro';
+import { archivedChapters, editionLink } from '../../../lib/editions';
+export function getStaticPaths() {
+  return archivedChapters.map(chapter => ({
+    params: { version: chapter.entry.version, slug: chapter.slug }, props: { chapter }
+  }));
+}
+interface Props { chapter: (typeof archivedChapters)[number] }
+const { chapter } = Astro.props;
+const { entry, markdown, href, original } = chapter;
+const { Content, frontmatter: { title } } = markdown;
+// Read the list and ordering from the preserved table of contents.
+const children = original.endsWith('/') ? [...entry.markdown.rawContent().matchAll(/\[([^\]]+)\]\((\/[^)]+)\)/g)]
+  .filter(([, , path]) => path.startsWith(original) && path !== original)
+  .map(([, name, path]) => ({ name, href: editionLink(entry.version, path) })) : [];
+---
+<Base title={`${title} · ${entry.version}`} canonicalPath={href}>
+  <main id="main" tabindex="-1" class="search-main">
+    <nav class="edition-nav" aria-label="판본 탐색">
+      <a href={entry.href}>← 이전 판 차례 · {entry.version}</a>
+      <a href={original}>현재 판의 이 글 →</a>
+    </nav>
+    <article>
+      <header class="article-header">
+        <p class="eyebrow">정사 {entry.version}　·　<time datetime={entry.released}>{entry.released}</time></p>
+        <h1>{title}</h1>
+      </header>
+      <div class="prose">
+        <Content />
+        {children.length > 0 && <ul>{children.map(child => <li><a href={child.href}>{child.name}</a></li>)}</ul>}
+      </div>
+      <ImageViewer />
+    </article>
+  </main>
+</Base>

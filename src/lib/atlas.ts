@@ -5,7 +5,9 @@ type Deposit = { name:string; group:string; items:number[] };
 const atlasRoot = '/canon-assets/v2.1.0/';
 type Hazard=[string,string,number,number];
 const linkTo=(path:string,name:string)=>path+'#'+name.replaceAll('·','').replaceAll(' ','-');
-const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12]];
+const chostlo = [-20,28,5];
+const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12],chostlo];
+type Overlay = HTMLCanvasElement | HTMLImageElement;
 const cache = new Map<string,Promise<ArrayBuffer>>();
 function bytes(path:string) {
   if (!cache.has(path)) cache.set(path,fetch(atlasRoot+path).then(res=>{
@@ -37,6 +39,8 @@ function init(root:HTMLElement) {
   const region=el<HTMLSelectElement>('.map-region');
   const detail=el<HTMLSelectElement>('.map-type');
   const family=el<HTMLSelectElement>('.map-family');
+  const era=el<HTMLSelectElement>('.map-era');
+  const people=el<HTMLSelectElement>('.map-people');
   const fit=el('.map-fit');
   const read=el<HTMLAnchorElement>('.map-read');
   const observer=el('.map-observer');
@@ -54,7 +58,7 @@ function init(root:HTMLElement) {
   const intro=el('.map-info');
   layer.value=root.dataset.layer || 'relief';
   let epoch=0, zoom=1, x=0, y=0, w=0,h=0, ratio=1;
-  let map:HTMLImageElement|undefined, mask:HTMLCanvasElement|undefined;
+  let map:HTMLImageElement|undefined, mask:Overlay|undefined;
   let dots:number[]=[], focus:number[]=[], guide:Group[]=[];
   let ores:Deposit[]=[];
   let title='',note='', active='',selection='';
@@ -72,10 +76,10 @@ function init(root:HTMLElement) {
     const L=w*.5-(180+x)*factor,T=h*.5-(90-y)*factor;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.fillStyle='#bcdde4';ctx.fillRect(0,0,w,h);
-    ctx.imageSmoothingEnabled=zoom<3 || active==='relief';
+    ctx.imageSmoothingEnabled=zoom<3 || active==='relief' || active==='precivil';
     ctx.drawImage(map,L,T,wid,hei);
     if(mask) {
-      ctx.imageSmoothingEnabled=zoom<=2;
+      ctx.imageSmoothingEnabled=zoom<=2 || active==='precivil';
       ctx.drawImage(mask,L,T,wid,hei);
     }
     ctx.lineWidth=.7;ctx.strokeStyle='rgba(34,69,77,.15)';
@@ -97,6 +101,9 @@ function init(root:HTMLElement) {
     const names:[string,number,number][] =zoom<3.25
       ? [['흐루스크룽',-112,16],['카탄칼',101,44],['아울란',44,-21]]
       : [['스킵다울강',7.5,-24],['나이유마',66,-64.5],['탄깜',-77.79,1.28],['하즈투른',66.65,39.48],['파르샤웅',99.2,59.49],['흐루스크룽 중앙 고원',-120.7,24.8],['아랑상가르',36.96,-18.97]];
+    if (active==='precivil' && zoom>=3.25) {
+      names.push(['초스틀로 산맥',-14,28],['트하카트강',-67,6],['하난카탄칼섬',25.3,40.8]);
+    }
     ctx.textAlign='center';ctx.lineJoin='round';ctx.textBaseline='middle';
     ctx.font='600 '+(w<530?11:zoom<2?16:14)+'px "Noto Sans KR Variable", sans-serif';
     ctx.lineWidth=3;ctx.strokeStyle='#fffdf1dc';ctx.fillStyle='#163e48';
@@ -170,23 +177,47 @@ function init(root:HTMLElement) {
   }
   async function refresh(mode='item', target?:string) {
     const seq=++epoch, kind=layer.value;
-    const bio=kind==='bio',ore=kind==='ore',risk=kind==='hazards';
+    const bio=kind==='bio',ore=kind==='ore',risk=kind==='hazards',spread=kind==='precivil';
+    const period=era.value, who=people.value;
     indicator.textContent='지도를 불러오는 중';
+    el('.map-era-wrap').hidden=el('.map-people-wrap').hidden=!spread;
     el('.map-family-wrap').hidden=!bio;
     el('.map-type-wrap').hidden=!(bio||ore||risk);
-    fit.hidden=!(bio||ore||risk);
-    fit.textContent=risk?'취약 지역 확대':'분포 중심 확대';
+    fit.hidden=!(bio||ore||risk||spread);
+    fit.textContent=spread?'초스틀로 확대':risk?'취약 지역 확대':'분포 중심 확대';
     read.hidden=true;
     let route='';
     const first=mode==='layer';
     try {
-      const [values,pic]=await Promise.all([json<Record<string,Layer>>('layers'),risk ? undefined : image(atlasRoot+(bio||ore?'neutral':kind)+'.webp')]);
+      const surface=spread?'relief':bio||ore?'neutral':kind;
+      const [values,pic,range]=await Promise.all([
+        json<Record<string,Layer>>('layers'),
+        risk ? undefined : image(atlasRoot+surface+'.webp'),
+        spread ? image(root.dataset.rangeRoot+'spread-'+period+'-'+who+'.webp') : undefined
+      ]);
       if(seq!==epoch)return;
       layers=values;
-      let points:number[]=[],where:number[]=[], overlay:HTMLCanvasElement|undefined;
+      let points:number[]=[],where:number[]=[], overlay:Overlay|undefined;
       let keys:[string,string][]=[];
       let final=pic;
-      if (bio) {
+      if (spread) {
+        overlay=range;
+        where=chostlo;
+        title=era.selectedOptions[0].text+' · '+people.selectedOptions[0].text;
+        note='이 시기까지 확인된 생활권을 모두 합쳐 표시했습니다. 특정 시점의 인구 분포나 국경을 뜻하지 않습니다.';
+        if (who==='all') note+=' 빗금은 여러 종족의 생활권이 겹친 곳입니다.';
+        if (period==='pre' && ['all','aasse','kajubin'].includes(who)) {
+          note+=' 초스틀로 산맥 북쪽에는 카주빈이, 남쪽에는 아아쎄가 살았습니다. 두 종족 모두 아직 트하카트강에 이르지 않았습니다.';
+        } else if (who==='all'||who==='kajubin') {
+          note+=period==='proto'
+            ? ' 원고대에 카주빈은 초스틀로 북쪽에서 트하카트강 쪽으로 생활권을 넓혔습니다.'
+            : ' 상고대 초기에는 이미 트하카트강 근처에 카주빈이 살았습니다.';
+        }
+        for (const option of people.options) {
+          if (option.dataset.color && (who==='all'||who===option.value)) keys.push([option.text,option.dataset.color]);
+        }
+        if (location.pathname!=='/history/expansion') route='/history/expansion';
+      } else if (bio) {
         if(!guide.length)guide=await json<Group[]>('species');
         if(seq!==epoch)return;
         if(first)options(family,guide.map(g=>g.title),guide.findIndex(g=>g.id===group));
@@ -259,7 +290,7 @@ function init(root:HTMLElement) {
       map=final;mask=overlay;active=kind;selection='';focus=where;dots=points;
       canvas.hidden=false;base.hidden=true;indicator.textContent='';
       intro.replaceChildren();const heading=document.createElement('strong');heading.textContent=title;
-      intro.append(heading,document.createTextNode(note));legend(keys,!bio&&!ore&&kind!=='relief');
+      intro.append(heading,document.createTextNode(note));legend(keys,!spread&&!bio&&!ore&&kind!=='relief');
       if(route) {
         read.href=route;
         read.textContent='본문 보기 →';
@@ -287,9 +318,14 @@ function init(root:HTMLElement) {
     layer.dispatchEvent(new Event('change'));
   };
   family.onchange=()=>refresh('group');
+  era.onchange=people.onchange=()=>refresh();
   detail.onchange=()=>refresh();
   region.onchange=()=>jump(regions[region.selectedIndex]);
-  fit.onclick=()=>{if(focus.length){region.value='';jump(focus);}};
+  fit.onclick=()=>{
+    if (!focus.length) return;
+    region.value=focus===chostlo?String(regions.indexOf(chostlo)):'';
+    jump(focus);
+  };
   el('.zoom-in').onclick=()=>magnify(1.65);el('.zoom-out').onclick=()=>magnify(1/1.65);
   el('.zoom-reset').onclick=()=>{region.selectedIndex=0;jump(regions[0]);};
   const expand=el('.map-expand');

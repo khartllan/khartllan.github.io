@@ -19,9 +19,10 @@ const layers: Record<string,string> = {
   geography: 'relief', 'geography/continents': 'relief', 'geography/rivers': 'rivers', 'geography/lakes': 'rivers',
   climate: 'climate', 'climate/zones': 'climate', 'climate/weather': 'rainfall', 'climate/hazards': 'hazards',
   ecology: 'vegetation', 'ecology/soils': 'soil', 'ecology/ecology': 'vegetation',
+  history: 'precivil', 'history/chronology': 'precivil', 'history/expansion': 'precivil',
   resources: 'rocks', 'resources/geology': 'rocks', 'resources/materials': 'ore'
 };
-const layer = section === 'guide' ? 'bio' : family ? 'ore' : layers[doc.slug];
+const layer = section === 'people' ? 'precivil' : section === 'guide' ? 'bio' : family ? 'ore' : layers[doc.slug];
 const views: Record<string, [string, string][]> = {
   astronomy: [['sky', '하늘'], ['orbits', '항성계'], ['globe', '행성'], ['events', '천문 사건'], ['chart', '성도'], ['calendar', '역법'], ['trends', '장기 변화']],
   'astronomy/system': [['orbits', '행성 궤도 보기'], ['trends', '궤도의 장기 변화']],
@@ -53,7 +54,7 @@ const isStub = !doc.markdown.rawContent().split('\n').some((line) => line.trim()
           <a href="/observatory/">카르틀란 천문대</a>
           <div>{observatory.map(([view, label]) => <a href={`/observatory/#${view}`}>{label}</a>)}</div>
         </nav>}
-        {layer && <WorldMap layer={layer} group={family} compact />}
+        {layer && <WorldMap layer={layer} group={family} people={section === 'people' ? part : undefined} compact />}
         <div class="prose"><Content /></div>
         {!language && <ImageViewer />}
         {isStub && <p class="draft-note">작성 중인 문서입니다.</p>}

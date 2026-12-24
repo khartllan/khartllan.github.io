@@ -1,12 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { editions, current } from '../../lib/editions';
+import { editions, current, editionLink } from '../../lib/editions';
 export function getStaticPaths() {
   return editions.map((entry) => ({ params: { version: entry.version }, props: { entry } }));
 }
 interface Props { entry: (typeof editions)[number] }
 const { entry } = Astro.props;
-const { Content } = entry.markdown;
+// Retarget chapter links at build time without editing the original manuscript.
+const contents = (await entry.markdown.compiledContent()).replace(
+  /href="(\/[^"]+)"/g, (_, path: string) => `href="${editionLink(entry.version, path)}"`
+);
 ---
 <Base title={`${entry.title} · ${entry.version}`} canonicalPath={entry.version === current.version ? '/canon/' : entry.href}>
   <main id="main" tabindex="-1" class="search-main">
@@ -19,7 +22,7 @@ const { Content } = entry.markdown;
         <p class="eyebrow">정사 {entry.version}　·　<time datetime={entry.released}>{entry.released}</time></p>
         <h1>{entry.title}</h1>
       </header>
-      <div class="prose"><Content /></div>
+      <div class="prose" set:html={contents} />
     </article>
   </main>
 </Base>

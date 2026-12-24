@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { globSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 const language = '/인공어/고대-라르다라쓰어';
-const edition = 'v2.1.0';
+const edition = 'v2.2.0';
+const mapEdition = 'v2.1.0';
 const released = '2026-12-24';
 const archive = '/canon/v2.0.0';
 const previousTitle = '카르틀란의 자연과 다섯 종족';
@@ -88,7 +89,7 @@ test('the field guide opens its own branch and has usable species anchors', asyn
 
 test('subject navigation lists all current sections on desktop and mobile', async ({ page }) => {
   expect(currentPaths.filter(path => path.endsWith('/'))).toHaveLength(9);
-  expect(currentPaths.filter(path => !path.endsWith('/'))).toHaveLength(56);
+  expect(currentPaths.filter(path => !path.endsWith('/'))).toHaveLength(57);
   expect(publicPaths.filter(path => path.startsWith(archive + '/') && path !== archive + '/')).toHaveLength(62);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
@@ -118,7 +119,7 @@ test('all 900 species and 99 mineral maps remain available with static regional 
   const maps: string[] = [];
   for (const [folder, count] of [
     ['guide', 24], ['resources', 10], ['ecology', 4], ['astronomy', 3], ['geography', 3],
-    ['climate', 4], ['ocean', 2], ['people', 5], ['history', 1],
+    ['climate', 4], ['ocean', 2], ['people', 5], ['history', 2],
   ] as const) {
     const prefix = '/' + folder + '/';
     await page.goto(prefix);
@@ -149,12 +150,12 @@ test('all 900 species and 99 mineral maps remain available with static regional 
       const slug = path.split('/').at(-1)!;
       if (folder === 'guide') {
         expect(layer, path).toBe('bio');
-        expect(result.maps).toContain('/canon-assets/' + edition + '/range-' + slug + '.webp');
+        expect(result.maps).toContain('/canon-assets/' + mapEdition + '/range-' + slug + '.webp');
         expect(result.names.length, path).toBeGreaterThan(0);
         species.push(...result.names);
       } else if (folder === 'resources' && slug !== 'geology' && slug !== 'materials') {
         expect(layer, path).toBe('ore');
-        expect(result.maps).toContain('/canon-assets/' + edition + '/sites-' + slug + '.webp');
+        expect(result.maps).toContain('/canon-assets/' + mapEdition + '/sites-' + slug + '.webp');
         const points = result.maps.filter(path => /\/ore-/.test(path));
         expect(points.length, path).toBeGreaterThan(0);
         deposits.push(...points);
@@ -186,7 +187,7 @@ test('the atlas switches layers, highlights a class, moves by keyboard and reset
   const layer = atlas.getByLabel('지도 종류');
   await expect(canvas).toBeVisible();
   await expect(scale).toContainText('1.0×');
-  await expect(layer.locator('option')).toHaveCount(11);
+  await expect(layer.locator('option')).toHaveCount(12);
   await layer.selectOption('soil');
   await expect(atlas.locator('.map-info strong')).toContainText('토양');
   const item = atlas.locator('.map-key button').filter({ hasText: '사질토' });
@@ -363,7 +364,7 @@ test('the public edition, versioned text, history and rights are linked', async 
   expect(toc).toEqual(currentPaths);
   await page.locator('.edition-nav').getByRole('link', { name: '변경 이력' }).click();
   await expect(page.locator('#rights')).toHaveText('저작권');
-  await expect(page.locator('section h2 a')).toHaveText([`${edition} · ${canonTitle}`, `v2.0.0 · ${previousTitle}`, `v1.0.0 · ${firstTitle}`]);
+  await expect(page.locator('section h2 a')).toHaveText([`${edition} · ${canonTitle}`, `v2.1.0 · ${canonTitle}`, `v2.0.0 · ${previousTitle}`, `v1.0.0 · ${firstTitle}`]);
   await page.locator('section h2 a').first().click();
   expect(new URL(page.url()).pathname).toBe(`/editions/${edition}/`);
   await expect(page.locator('.article-header time')).toHaveAttribute('datetime', released);
@@ -382,7 +383,7 @@ test('the public edition, versioned text, history and rights are linked', async 
   for (const term of ['아아쎄', '하위아', '카주빈', '쓰쿠우후', '몰로볼그', '완전한 육상 생물', '아랑상가르 산맥 북사면', '제국 원년(0)']) {
     expect(original).toContain(term);
   }
-  for (const path of ['/editions/', '/editions/v1.0.0/', `/editions/${edition}/`, '/editions/v2.0.0/', archive + '/']) {
+  for (const path of ['/editions/', '/editions/v1.0.0/', `/editions/${edition}/`, '/editions/v2.1.0/', '/editions/v2.0.0/', archive + '/']) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -396,6 +397,9 @@ test('earlier editions stay unchanged when a new edition is published', () => {
   const second = readFileSync('editions/v2.0.0.md', 'utf8');
   expect(createHash('sha256').update(second.replace(/\r\n/g, '\n')).digest('hex'))
     .toBe('88cd0f7a831cc4df90338e558f50cfef4162dcd49ea0cb6582c809e2651d78fe');
+  const subjects = readFileSync('editions/v2.1.0.md', 'utf8');
+  expect(createHash('sha256').update(subjects.replace(/\r\n/g, '\n')).digest('hex'))
+    .toBe('29761654305d410e736b8e387aee9e8a77054db37c2c261d7e9ef0fa183d779a');
 });
 
 test('a reader can open an inline regional comparison and return to the article', async ({ page }) => {

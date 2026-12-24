@@ -171,3 +171,26 @@ svg { flex-shrink: 0; }
   .site-footer .rights-line { flex-direction: column; align-items: start; }
   .site-footer nav { column-gap: 12px; }
 }
+
+/* Long-form natural history and field guide */
+.desktop-tree, .desktop-toc { max-height: calc(100dvh - 68px); overflow-y: auto; scrollbar-width: thin; }
+.desktop-tree .document-tree .document-tree { margin-inline-start: 4px; padding-inline-start: 6px; }
+.desktop-toc .subheading a, .mobile-toc .subheading a { padding-inline-start: 10px; }
+.prose :is(th, td) { padding: .58em .83em; text-align: start; border-bottom: 1px solid var(--line); vertical-align: top; min-width: 6.6em; }
+.prose th { background: var(--wash); font-weight: 600; }
+.prose table { border-collapse: collapse; font-size: .92em; font-variant-numeric: tabular-nums; line-height: 1.65; margin-block: 24px; }
+.prose td[align=right], .prose th[align=right] { text-align: right; }
+.prose img { display: block; width: 100%; margin: 22px auto 14px; }
+.prose h3:target { background: var(--wash); }
+.prose p:has(> em:first-child) { color: var(--muted); font-size: .95em; }
+.canon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0 0 28px; }
+.canon-grid a { background: #fff; padding: 20px; display: flex; gap: 14px; align-items: baseline; font-size: 15px; }
+.canon-grid strong { font-weight: 550; }
+.canon-grid a:hover, .canon-grid a:focus-visible { background: var(--wash); }
+.canon-grid span { color: var(--accent); font-size: 12px; }
+.breadcrumbs ol { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .canon-grid { grid-template-columns: 1fr; }
+  .canon-grid a { font-size: 14px; padding: 14px; }
+  .prose table { font-size: 13px; }
+}

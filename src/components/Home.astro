@@ -35,12 +35,17 @@ const chapters = orderedDocuments.filter((doc) => !doc.isIndex && doc.parent ===
           </g>
         </svg>
         <a class="edition-title" href="/canon/">{current.title} <span aria-hidden="true">→</span></a>
-        <p>아아쎄의 아이가 세 부모를 차례로 부를 때, 그 말을 어떻게 옮길 수 있을까요?</p>
+        <p>탄깜에서 열나흘 연속으로 일식이 일어났습니다. 달이 하간을 가릴 때마다 바다의 높이는 어떻게 달라졌을까요?</p>
       </aside>
     </section>
     <section class="collections-section" aria-labelledby="collections-title">
       <div class="section-heading"><div><p class="eyebrow" lang="en">Explore the archive</p><h2 id="collections-title">주제별 기록</h2></div><span class="section-aside">공개된 기록 {orderedDocuments.length - 1}편</span></div>
       {collections.map((collection) => <a class="collection-row" href={collection.href}><div><h3>{collection.title}</h3><p>{collection.summary}</p></div><span class="row-arrow" aria-hidden="true">↗</span></a>)}
+    </section>
+    <section class="canon-grid" aria-label="정사 분야별 읽기">
+      {childrenOf(`canon/${current.version}`).map((part, index) => <a href={part.href}>
+        <span>{String(index + 1).padStart(2, '0')}</span><strong>{part.title}</strong>
+      </a>)}
     </section>
     {introduction && <section class="reading-section" aria-labelledby="reading-title">
       <div class="section-heading"><div><p class="eyebrow" lang="en">Begin reading</p><h2 id="reading-title">고대 라르다라쓰어 읽기</h2></div></div>

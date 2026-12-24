@@ -1,58 +1,33 @@
 ---
 import Base from '../layouts/Base.astro';
-import { home, childrenOf, orderedDocuments } from '../lib/documents';
-import { current } from '../lib/editions';
-const { Content } = home.markdown;
-const collections = childrenOf('');
-const introduction = orderedDocuments.find((doc) => doc.parent === '인공어' && doc.isIndex);
-const chapters = orderedDocuments.filter((doc) => !doc.isIndex && doc.parent === introduction?.slug);
+import WorldMap from './WorldMap.astro';
+import { childrenOf, home } from '../lib/documents';
+const topics = childrenOf('').map(section=>({section, pages:childrenOf(section.slug)}));
 ---
-<Base title={home.title} canonicalPath="/" active="home">
-  <main id="main" tabindex="-1" class="home-main">
-    <section class="hero" aria-labelledby="home-title">
-      <div class="hero-copy">
-        <p class="eyebrow" lang="en">Khartllan archive</p>
-        <h1 id="home-title">카르틀란</h1>
-        <p class="hero-welcome">{home.title}</p>
-        <div class="hero-intro"><Content /></div>
-        <div class="hero-links">
-          <a class="primary-link" href="/canon/">정사 읽기 <span aria-hidden="true">→</span></a>
-          <a href="/인공어/">세계의 언어 살펴보기 <span aria-hidden="true">↗</span></a>
-        </div>
+<Base title="카르틀란" description={home.summary} active="home">
+  <main class="home-main" id="main" tabindex="-1">
+    <div class="atlas-heading">
+      <h1>카르틀란</h1>
+      <nav aria-label="주제 지도">
+        <a href="#atlas" data-mode="relief" aria-current="true">지형</a>
+        <a href="#atlas" data-mode="climate">기후대</a>
+        <a href="#atlas" data-mode="rivers">수계</a>
+        <a href="#atlas" data-mode="vegetation">식생</a>
+        <a href="#atlas" data-mode="bio">생물</a>
+        <a href="#atlas" data-mode="ore">자원</a>
+      </nav>
+    </div>
+    <WorldMap />
+    <section class="subject-index" aria-labelledby="index-title">
+      <h2 id="index-title">분야별 문서</h2>
+      <div class="subject-grid">
+        {topics.map(({section, pages})=><section>
+          <h3><a href={section.href}>{section.title} <span aria-hidden="true">→</span></a></h3>
+          <p>{section.summary}</p>
+          <ul>{pages.slice(0,5).map(doc=><li><a href={doc.href}>{doc.title}</a></li>)}
+          {pages.length>5 && <li><a href={section.href}>전체 {pages.length}편</a></li>}</ul>
+        </section>)}
       </div>
-      <aside class="edition-panel" aria-label="최신 공개판">
-        <a class="edition-label" href="/editions/"><span>정사 {current.version}</span><time datetime={current.released}>{current.released}</time></a>
-        <svg viewBox="0 0 310 102" width="310" height="102" aria-hidden="true" fill="none">
-          <g stroke="currentColor">
-            <path d="M1 77 Q145 -10 309 41 M1 95 Q142 3 309 63" stroke-opacity=".35"/>
-            <circle cx="88" cy="47" r="34" fill="white"/>
-            <circle cx="88" cy="47" r="26" fill="#ebd9b8" stroke="none"/>
-            {Array.from({length: 24}, (_, i) => <path d="M88 5V9" transform={`rotate(${i * 15} 88 47)`}/>)}
-            <circle cx="196" cy="24" r="15" fill="white"/>
-            <path d="M196 9a15 15 0 0 1 0 30a9 15 0 0 0 0-30" fill="currentColor"/>
-            <circle cx="264" cy="51" r="9" fill="white"/>
-            <path d="M264 42a9 9 0 0 0 0 18a4 9 0 0 0 0-18" fill="currentColor"/>
-          </g>
-        </svg>
-        <a class="edition-title" href="/canon/">{current.title} <span aria-hidden="true">→</span></a>
-        <p>탄깜에서 열나흘 연속으로 일식이 일어났습니다. 달이 하간을 가릴 때마다 바다의 높이는 어떻게 달라졌을까요?</p>
-      </aside>
     </section>
-    <section class="collections-section" aria-labelledby="collections-title">
-      <div class="section-heading"><div><p class="eyebrow" lang="en">Explore the archive</p><h2 id="collections-title">주제별 기록</h2></div><span class="section-aside">공개된 기록 {orderedDocuments.length - 1}편</span></div>
-      {collections.map((collection) => <a class="collection-row" href={collection.href}><div><h3>{collection.title}</h3><p>{collection.summary}</p></div><span class="row-arrow" aria-hidden="true">↗</span></a>)}
-    </section>
-    <section class="canon-grid" aria-label="정사 분야별 읽기">
-      {childrenOf(`canon/${current.version}`).map((part, index) => <a href={part.href}>
-        <span>{String(index + 1).padStart(2, '0')}</span><strong>{part.title}</strong>
-      </a>)}
-    </section>
-    {introduction && <section class="reading-section" aria-labelledby="reading-title">
-      <div class="section-heading"><div><p class="eyebrow" lang="en">Begin reading</p><h2 id="reading-title">고대 라르다라쓰어 읽기</h2></div></div>
-      <div class="reading-grid">
-        <a class="featured-document" href={introduction.href}><span class="document-kind">언어 소개</span><h3>{introduction.title}</h3><p>{introduction.summary}…</p><span class="text-link">문화와 언어의 배경 읽기 <span aria-hidden="true">→</span></span></a>
-        <ol class="chapter-list">{chapters.map((doc, index) => <li><a href={doc.href}><span class="chapter-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span><span class="chapter-context">{introduction.title}</span><strong>{doc.title}</strong></span><span class="row-arrow" aria-hidden="true">→</span></a></li>)}</ol>
-      </div>
-    </section>}
   </main>
 </Base>

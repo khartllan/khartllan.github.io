@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { orderedDocuments, ancestorsOf } from '../lib/documents';
-const index = orderedDocuments.map(({ title, href, text }) => ({ href, text: `${title} ${text}` }));
+import { searchable } from '../lib/lardarath';
+const index = orderedDocuments.map(d => ({ href:d.href, text:[d.title, d.text, searchable(d)].join(' ') }));
 ---
 <Base title="기록 검색" canonicalPath="/search/" active="search">
   <main id="main" tabindex="-1" class="search-main">
@@ -21,7 +22,7 @@ const index = orderedDocuments.map(({ title, href, text }) => ({ href, text: `${
   const empty = document.querySelector<HTMLElement>('#no-results')!;
   const rows = [...document.querySelectorAll<HTMLElement>('.search-results li')];
   const index: { href: string; text: string }[] = JSON.parse(document.querySelector('#search-index')!.textContent!);
-  const normalize = (text: string) => text.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, ' ');
+  const normalize = (text: string) => text.normalize('NFKC').replace(/[‘’]/g, "'").toLocaleLowerCase('ko').replace(/\s+/g, ' ');
   const texts = new Map(index.map(({ href, text }) => [href, normalize(text)]));
   function search() {
     const query = field.value.trim();

@@ -59,17 +59,16 @@ test('original routes preserve canonical URLs, Korean content, IPA, and mobile l
 test('hierarchy, chapter order, breadcrumbs, mobile navigation, and dictionary link work', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${language}/발음-체계`);
-  await expect(page.locator('.desktop-tree a[href^="/인공어/"]:visible')).toHaveText(['인공어', '고대 라르다라쓰어', '발음 체계', '명사', '단어장']);
-  await expect(page.locator('.desktop-tree [aria-current="page"]')).toHaveText('발음 체계');
+  await expect(page.locator('.ld-menu nav a')).toHaveText(['첫걸음', '어휘집', '문법 요약', '문법서']);
+  await expect(page.locator('.ld-menu [aria-current]')).toHaveText('첫걸음');
   await expect(page.locator('.breadcrumbs a')).toHaveText(['카르틀란', '인공어', '고대 라르다라쓰어']);
-  await expect(page.getByRole('navigation', { name: '문서 순서' }).getByRole('link', { name: /다음 기록/ })).toHaveAttribute('href', `${language}/명사`);
-  await page.locator('.desktop-toc').getByRole('link', { name: '모음 체계' }).click();
+  await expect(page.getByRole('navigation', { name: '문서 순서' }).getByRole('link', { name: /다음 →/ })).toHaveAttribute('href', `${language}/첫걸음/01`);
+  await page.locator('.ld-toc').getByRole('link', { name: '모음 체계' }).click();
   await expect(page).toHaveURL(new RegExp(encodeURI('#모음-체계') + '$'));
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.mobile-tree summary').click();
-  await page.locator('.mobile-tree').getByRole('link', { name: '단어장', exact: true }).click();
+  await page.locator('.ld-menu').getByRole('link', { name: '어휘집', exact: true }).click();
   await expect(page.locator('h1')).toHaveText('단어장');
-  await expect(page.locator('.prose a')).toHaveAttribute('href', 'https://docs.google.com/spreadsheets/d/1yyjEucWe45OcMyYciiNJ3iFMzzRP2uP4hl8NN0_OKfU/edit?usp=sharing');
+  await expect(page.locator('#word')).toBeVisible();
 });
 
 test('the field guide opens its own branch and has usable species anchors', async ({ page }) => {
@@ -320,7 +319,7 @@ test('reading and the full document list work without JavaScript', async ({ brow
   const page = await context.newPage();
   await page.goto(`${language}/`);
   await expect(page.locator('.prose')).toContainText('범(凡)-라르다라쓰(Lardarath) 문화권');
-  await expect(page.locator('.desktop-tree a[href$="/단어장"]')).toBeVisible();
+  await expect(page.locator('.ld-menu a[href$="/단어장"]')).toBeVisible();
   await page.goto('/search/');
   const entries = page.locator('.search-results li a');
   expect(await entries.evaluateAll((a) => a.map((el) => el.getAttribute('href')).sort())).toEqual(indexedPaths);

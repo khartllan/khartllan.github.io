@@ -1,4 +1,6 @@
 ---
+import Course from '../components/lardarath/Course.astro';
+import { root } from '../lib/lardarath';
 import Home from '../components/Home.astro';
 import Article from '../components/Article.astro';
 import { documents, type Document } from '../lib/documents';
@@ -8,4 +10,4 @@ export function getStaticPaths() {
 interface Props { doc: Document; }
 const { doc } = Astro.props;
 ---
-{doc.slug ? <Article doc={doc} /> : <Home />}
+{doc.slug === root || doc.slug.startsWith(root + "/") ? <Course doc={doc} /> : doc.slug ? <Article doc={doc} /> : <Home />}

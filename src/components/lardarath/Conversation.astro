@@ -1,0 +1,83 @@
+---
+import { chapters, entry, query, url, type Lesson } from '../../lib/lardarath';
+interface Props { l:Lesson }
+const { l }=Astro.props;
+---
+<div class="ld-dialogue" id="dialogue">
+  <div class="ld-toolbar ld-js" hidden>
+    <nav aria-label="장면 선택">{l.scenes.map((s,i)=><button type="button" aria-controls={'scene'+i} data-scene={i}>{i+1}　{s.label}</button>)}</nav>
+    <label><input type="checkbox" id="translations" checked /> 한국어 해석</label>
+  </div>
+  {l.scenes.map((s,i)=>
+    <section class="ld-spread" data-panel={i} id={'scene'+i}>
+      <div class="ld-page">
+        <h2><small>장면 {i+1}</small> {s.label}</h2>
+        {s.turns.map(t=><div id={'t'+t.id} class="ld-turn" tabindex="-1">
+          <b class:list={{second:t.speaker!==l.scenes[0].turns[0].speaker}}><span>{t.id.slice(-2)}</span> {t.speaker}</b>
+          <p class="ld-original">{t.say.split(' ').map((token,j)=><>{j>0?' ':''}<a href={query(token,t.id)} title={entry(token).word+' · '+(t.gloss[j]||entry(token).meaning)}>{token.replace(/[.?!,]+$/,'')}</a>{token.match(/[.?!,]+$/)?.[0]}</>)}</p>
+          <p class="ld-ko">{t.translation}</p>
+          <details class="ld-gloss"><summary>낱말 풀이</summary>
+            <dl>{t.say.split(' ').map((token,j)=>{
+              const word=entry(token), raw=token.replace(/[.?!,]+$/,'');
+              return <div><dt><a href={query(token,t.id)}>{raw}</a>{raw!==word.word && <small> → {word.word}</small>}</dt><dd>{t.gloss[j]||word.meaning}</dd></div>
+            })}</dl>
+          </details>
+        </div>)}
+      </div>
+      <div class="ld-page ld-guide">
+        <p class="ld-kicker">문법과 어법　/　0{i+1}</p>
+        <h3>{s.rule}</h3>
+        <p>{s.guide}</p>
+        <dl>{s.contrast.map(([a,b])=><div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        <div class="ld-links"><a href={chapters[l.see[i]-1].href}>문법 {l.see[i]}장 · {chapters[l.see[i]-1].title} ↗</a>
+        <a href={url+'문법-요약'}>요약표 ↗</a></div>
+        <a class="ld-next ld-js" hidden href={i===l.scenes.length-1?'#usage':'#scene'+(i+1)}>{i===l.scenes.length-1?'표현과 문화 읽기':'다음 장면 · '+l.scenes[i+1].label} →</a>
+      </div>
+    </section>
+  )}
+</div>
+<div id="usage" class="ld-usage">
+  <p class="ld-kicker">표현과 문화</p><div class="prose"><slot /></div>
+</div>
+<section class="ld-vocab" id="terms">
+  <h2>본문 어휘</h2>
+  <p>본문에서 만난 꼴과 단어장의 표제어를 비교하세요.</p>
+  <dl>{l.focus.map(x=> {
+    const w=entry(x);
+    const u=w.uses.find(t=>t.n===l.unit&&t.form===x);
+    return <div><dt><a href={query(x,u?.id)}>{x}</a>{x!==w.word && <small> → {w.word}</small>}</dt><dd>{u?.gloss||w.meaning}</dd></div>
+  })}</dl>
+  <h2 id="extra">함께 익힐 어휘</h2>
+  <dl>{l.extra.map(x=><div><dt><a href={query(x,l.scenes[0].turns[0].id)}>{x}</a></dt><dd>{entry(x).meaning}</dd></div>)}</dl>
+  <a class="ld-link" href={url+'단어장?unit='+l.unit}>이번 과의 모든 어휘 보기 →</a>
+</section>
+<script>
+  const dialogue=document.querySelector<HTMLElement>('.ld-dialogue');
+  if(dialogue){
+    const buttons=[...dialogue.querySelectorAll<HTMLButtonElement>('[data-scene]')];
+    const panels=[...dialogue.querySelectorAll<HTMLElement>('[data-panel]')];
+    const check=dialogue.querySelector<HTMLInputElement>('#translations')!;
+    const translate=()=>dialogue.classList.toggle('ld-hide-ko',!check.checked);
+    check.addEventListener('change',translate);
+    translate();
+    dialogue.querySelectorAll<HTMLElement>('.ld-js').forEach(el=>el.hidden=false);
+    function show(i:number){
+      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+      panels.forEach((panel,j)=>panel.hidden=i!==j);
+    }
+    function route(){
+      const target=document.getElementById(location.hash.slice(1));
+      const panel=target?.closest<HTMLElement>('[data-panel]');
+      if(panel && target){
+        show(Number(panel.dataset.panel));
+        target.scrollIntoView({block: target===panel?'start':'center'});
+        if(target!==panel)target.focus({preventScroll:true});
+      }else if(!panels.some(p=>p.hasAttribute('hidden'))||!location.hash)show(0);
+    }
+    buttons.forEach((b,i)=>b.addEventListener('click',()=>{
+      show(i);history.replaceState(null,'','#scene'+i);
+    }));
+    window.addEventListener('hashchange',route);
+    route();
+  }
+</script>

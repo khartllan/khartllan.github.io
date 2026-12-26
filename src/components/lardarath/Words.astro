@@ -1,0 +1,110 @@
+---
+import { units, turns, words, url } from '../../lib/lardarath';
+const letters=[...new Set(words.map(w=>w.word[0].toUpperCase()))];
+---
+<div class="ld-search ld-js" hidden>
+  <a class="ld-link" id="return" hidden>읽던 대화로 돌아가기 ↑</a>
+  <label>어휘 검색<input id="word" type="search" autocomplete="off" placeholder="tsis, tsa, 사람…" /></label>
+  <label>학습 범위<select id="unit"><option value="">전체 어휘</option>{units.map((d,i)=><option value={i+1}>{d.title}</option>)}</select></label>
+  <label><input type="checkbox" id="through" disabled /> 이 과까지 누적</label>
+  <button type="button" id="clear">초기화</button>
+  <p id="hits" role="status" aria-live="polite"></p>
+</div>
+<nav class="ld-letters" aria-label="첫 글자로 이동">{letters.map((l,i)=><a href={'#letter'+i}>{l}</a>)}</nav>
+<div class="ld-dictionary">
+  {letters.map((letter,i)=><section id={'letter'+i}><h2>{letter}</h2>
+    {words.filter(w=>w.word[0].toUpperCase()===letter).map(w=>
+      <details id={'w'+w.id} class="ld-entry" data-units={[...new Set([...w.uses.map(u=>u.n),...w.added])].join(' ')}
+        data-forms={[w.word,...w.forms].join('|')}>
+        <summary><strong>{w.word}</strong><small>{w.kind}</small><span>{w.meaning}</span></summary>
+        <div class="ld-senses">
+          {w.forms.length>0 && <p>관련 어형　{w.forms.join(' · ')}</p>}
+          {w.added.length>0 && <p>함께 익힐 어휘　{w.added.map(n=><a href={units[n-1].href+'#extra'}>{n}과</a>)}</p>}
+          {w.uses.length===0 && !w.forms.length && !w.added.length && <p>입문서 본문 밖의 어휘입니다.</p>}
+          {w.uses.length>0 && <div class="ld-eg">{w.uses.slice(0,2).map(u=><p><a href={u.href}>{u.id}　{turns.get(u.id)?.say}</a><br/>{turns.get(u.id)?.translation}</p>)}</div>}
+          {w.uses.length>0 && <details class="ld-all"><summary>대화 속 쓰임 {w.uses.length}건</summary><p class="ld-cites">{w.uses.map(u=><a data-return={u.id} data-form={u.form} data-gloss={u.gloss} href={u.href}>{u.id} {u.form}</a>)}</p></details>}
+          <a class="ld-link" href={url+'단어장#main'}>어휘집 처음으로 ↑</a>
+        </div>
+      </details>)}
+  </section>)}
+</div>
+<script>
+  const field=document.querySelector<HTMLInputElement>('#word');
+  if(field){
+    const form=field.closest<HTMLElement>('.ld-search')!;
+    const unit=form.querySelector<HTMLSelectElement>('#unit')!;
+    const through=form.querySelector<HTMLInputElement>('#through')!;
+    const count=form.querySelector('#hits')!;
+    const back=form.querySelector<HTMLAnchorElement>('#return')!;
+    const norm=(s:string)=>s.normalize('NFC').toLowerCase().replace(/[‘’]/g,"'").trim();
+    const groups=[...document.querySelectorAll<HTMLElement>('.ld-dictionary section')];
+    const letters=document.querySelector<HTMLElement>('.ld-letters')!;
+    const entries=[...document.querySelectorAll<HTMLDetailsElement>('.ld-entry')].map(el=>({
+      el, words:norm(el.dataset.forms!).split('|'), text:norm(el.querySelector('summary')!.textContent!),
+      levels:el.dataset.units?.split(' ').map(Number)??[]
+    }));
+    function filter(initial=false){
+      const q=norm(field!.value);
+      let hits=0;
+      through.disabled=!unit.value;
+      if(through.disabled)through.checked=false;
+      const active=entries.filter(e=>!unit.value||e.levels.some(n=>n>0&&(through.checked?n<=+unit.value:n===+unit.value)));
+      const exact=q&&active.some(e=>e.words.includes(q));
+      for(const e of entries)e.el.hidden=true;
+      for(const {el,words,text} of active) {
+        const match=exact?words.includes(q):words.some(w=>w.includes(q))||text.includes(q);
+        el.hidden=!match;
+        if(match){
+          hits++;
+          el.querySelector('.ld-selected')?.remove();
+          if(exact){
+            el.open=true;
+            const citation=initial&&ref ? ref : uses.find(a=>norm(a.dataset.form!)===q);
+            if(citation) {
+              const link=document.createElement('a');
+              link.href=citation.href;
+              link.textContent=citation.dataset.form+'　'+citation.dataset.gloss+'　·　'+citation.dataset.return+' 대사 ↩';
+              link.className='ld-selected';
+              el.querySelector('.ld-senses')!.prepend(link);
+            }
+          }
+        }
+      }
+      const u=new URL(location.href);
+      if(!initial){
+        u.hash=''; u.searchParams.delete('from');
+        for(const [key,v] of [['q',q],['unit',unit.value],['through',through.checked?'1':'']])
+          if(v)u.searchParams.set(key,v);else u.searchParams.delete(key);
+        history.replaceState(null,'',u);
+      }
+      letters.hidden=!!q;
+      groups.forEach((el,i)=>{
+        el.hidden=!el.querySelector('.ld-entry:not([hidden])');
+        (letters.children[i] as HTMLElement).hidden=el.hidden;
+      });
+      count.textContent=hits?'표제어 '+hits.toLocaleString('ko')+'개':'일치하는 어휘가 없습니다. 다른 표기나 학습 범위로 찾아보세요.';
+    }
+    const params=new URL(location.href).searchParams;
+    const from=params.get('from');
+    const uses=[...document.querySelectorAll<HTMLAnchorElement>('[data-return]')];
+    const ref=from&&uses.find(a=>a.dataset.return===from&&norm(a.dataset.form!)===norm(params.get('q')??''));
+    if(ref){back.href=ref.href;back.textContent=from+' 대화로 돌아가기 ↩';back.hidden=false}
+    field.value=params.get('q')??'';
+    unit.value=params.get('unit')??'';
+    through.checked=params.get('through')==='1';
+    form.hidden=false;
+    filter(true);
+    if(params.has('q')){
+      const u=new URL(location.href);
+      u.hash='';
+      history.replaceState(null,'',u);
+      form.scrollIntoView({block:'start'});
+    }
+    form.addEventListener('input',()=>filter());
+    form.querySelector('#clear')!.addEventListener('click',()=>{
+      field.value='';unit.value='';through.checked=false;
+      for(const e of entries)e.el.open=false;
+      filter();field.focus();
+    });
+  }
+</script>

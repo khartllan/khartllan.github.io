@@ -8,6 +8,8 @@
     "check": "astro check",
     "build": "astro build && node scripts/legacy-paths.mjs",
     "preview": "astro preview",
+    "books": "node scripts/lardarath-books.mjs",
+    "pretest": "npm run books",
     "test": "playwright test",
     "prebuild": "node scripts/observatory.mjs",
     "predev": "node scripts/observatory.mjs"

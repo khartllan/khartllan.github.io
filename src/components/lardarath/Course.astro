@@ -1,0 +1,132 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ancestorsOf, type Document } from '../../lib/documents';
+import { meta, parts, chapters, units, lessons, primer, grammar, url, turns } from '../../lib/lardarath';
+import Conversation from './Conversation.astro';
+import Words from './Words.astro';
+import '../../styles/lardarath.css';
+interface Props {doc:Document}
+const {doc}=Astro.props;
+const {Content}=doc.markdown;
+const f=meta(doc);
+const {unit,review,chapter,book}=f;
+const headers=doc.markdown.getHeadings().filter(h=>h.slug!=='footnote-label');
+const isText=!!chapter||book==='sounds'||book==='sheet';
+const isIndex=book==='primer'||book==='grammar';
+const isHome=book==='home';
+const part=review||Math.ceil((unit||1)/4);
+const catalog=chapter||book==='grammar'?grammar:primer;
+const current=catalog.findIndex(d=>d.slug===doc.slug);
+const prev=catalog[current-1];
+const next=catalog[current+1];
+const menu=[
+  ['첫걸음','첫걸음/',!!unit||!!review||book==='primer'||book==='sounds'],
+  ['어휘집','단어장',book==='words'],
+  ['문법 요약','문법-요약',book==='sheet'],
+  ['문법서','문법/',!!chapter||book==='grammar']
+] as const;
+const topic=unit||review?'제'+part+'부　'+parts[part-1]:chapter?'고대 라르다라쓰어 문법　/　제'+chapter+'장':book==='sounds'?'첫걸음　/　준비학습':book==='words'?'부록 A　/　어휘집':book==='sheet'?'부록 B　/　양면 두 장':isHome?'Lardarath　·　구어와 문법':book==='primer'?'회화와 연습　/　4부 16과':'참고 문법　/　12장';
+const pdf=chapter||book==='grammar'?'grammar':book==='words'?'words':book==='sheet'?'sheet':'primer';
+const books={primer:'첫걸음',grammar:'문법서',words:'어휘집',sheet:'문법 요약'};
+const related=units.filter(d=>chapter&&meta(d).see.includes(chapter));
+const index=chapters.flatMap(d=>d.markdown.getHeadings().map(h=>({title:h.text,url:d.href+'#'+h.slug}))).sort((a,b)=>a.title.localeCompare(b.title,'ko'));
+---
+<Base title={doc.title} description={f.goal||doc.summary} canonicalPath={doc.href} active="documents">
+  <main id="main" tabindex="-1" class="ld">
+    <header class="ld-menu">
+      <div><a href={url} aria-current={isHome?'page':undefined}>고대 라르다라쓰어</a>
+        <nav aria-label="교재">{menu.map(([label,href,active])=><a href={url+href} aria-current={active?'true':undefined}>{label}</a>)}</nav>
+      </div>
+    </header>
+    <nav class="breadcrumbs" aria-label="현재 위치"><ol>{ancestorsOf(doc).map(a=><li><a href={a.href}>{a.slug?a.title:'카르틀란'}</a><span aria-hidden="true">/</span></li>)}<li aria-current="page">{doc.title}</li></ol></nav>
+    <article data-book={book} data-unit={unit} data-chapter={chapter} data-review={review}>
+      <header class="ld-title">
+        <p class="ld-kicker">{topic}</p>
+        <h1>{doc.title}</h1>
+        {unit && <p>{f.setting} {f.question}</p>}
+        {unit && <div class="ld-goal"><strong>오늘의 목표</strong> {f.goal}</div>}
+        {(!isHome&&!unit) && <a class="ld-link ld-download" href={'/lardarath/'+pdf+'.pdf'} download>{books[pdf]} PDF ↓</a>}
+      </header>
+      {isHome && <>
+        <div class="ld-intro">
+          <div><h2>강가 마을에서 건네는 첫인사</h2>
+            <p>처음 만난 두 사람이 나눈 인사입니다. 대답에서 바뀐 한 단어를 찾아보세요.</p>
+            <div class="ld-links"><a class="ld-next" href={units[0].href}>1과부터 읽기 →</a><a href={primer[1].href}>표기와 발음부터 배우기</a></div>
+          </div>
+          <div class="ld-sample">
+            {['01-01','01-02'].map(id=>{
+              const t=turns.get(id)!;
+              const [first,word,...rest]=t.say.split(' ');
+              return <div><b>{t.speaker}</b><p class="ld-original">{first} <em>{word}</em> {rest.join(' ')}</p><p class="ld-ko">{t.translation}</p></div>
+            })}
+          </div>
+        </div>
+        <nav class="ld-shelf" aria-label="교재와 부록">
+          {menu.map(([label,href],i)=><a href={url+href}><small>{['제1권','부록 A','부록 B','제2권'][i]}</small>
+            <strong>{label} <span>↗</span></strong>
+            {['회화 16과와 네 번의 종합 복습','원형과 본문 어형, 한국어 뜻으로 찾기','격변화와 동사 활용, 문장을 만들 때 쓰는 표','문장 구조부터 관계절과 증거성까지'][i]}</a>)}
+        </nav>
+        <div class="ld-downloads"><strong>인쇄본</strong>{Object.entries(books).map(([file,label])=><a href={'/lardarath/'+file+'.pdf'} download>{label} PDF ↓</a>)}</div>
+        <div class="prose ld-lore"><Content /></div>
+      </>}
+      {isIndex && <div class="prose ld-lead"><Content /></div>}
+      {book==='primer' && <>
+        <a href={primer[1].href} class="ld-banner"><b>준비학습</b>　발음과 표기 · 처음 읽는 문장 →</a>
+        <div class="ld-books">{parts.map((p,i)=>
+          <section><h2><small>제{i+1}부</small> {p}</h2>{lessons.slice(i*5,i*5+5).map(d=>
+            <a href={d.href} class:list={{'ld-review':!!meta(d).review}}>
+              <strong>{d.title}</strong><span>{meta(d).goal||'두 사람의 역할을 나누어 앞의 네 과를 복습합니다.'}</span>
+            </a>)}</section>)}
+        </div>
+        <h2 id="appendix">부록</h2>
+        <div class="ld-links"><a href={url+'단어장'}>A　어휘집</a><a href={url+'문법-요약'}>B　문법 요약</a><a href="/lardarath/primer.pdf" download>권말 해답과 해설이 있는 인쇄본 ↓</a></div>
+      </>}
+      {book==='grammar' && <>
+        <div class="ld-links"><a href="#purpose">표현별 찾아보기 ↓</a><a href="#terms">문법 색인 ↓</a></div>
+        <div class="ld-books">{chapters.map((d,i)=>
+          <a href={d.href}><small>제{i+1}장</small><strong>{i===2?'명사와 대명사':d.title}</strong><span>{d.markdown.getHeadings().map(h=>h.text).join(' · ')}</span></a>)}</div>
+        <h2 id="purpose">표현별 찾아보기</h2>
+        <div class="ld-register">{chapters.map(d=><a href={d.href}>{meta(d).topic}　↗</a>)}</div>
+        <h2 id="terms">문법 색인</h2>
+        <div class="ld-register">{index.map(row=><a href={row.url}>{row.title}</a>)}</div>
+      </>}
+      {unit && <>
+        <nav class="ld-links ld-shortcuts" aria-label="이 과에서"><a href="#dialogue">대화와 문법</a><a href="#usage">표현과 문화</a><a href="#terms">어휘</a><a href="#practice">연습문제</a><a href="#task">읽기와 쓰기</a></nav>
+        <Conversation l={f}><Content /></Conversation>
+      </>}
+      {review && <>
+        <div class="prose ld-lead"><Content /></div>
+        <div class="ld-links">{units.slice((review-1)*4,review*4).map(d=><a href={d.href}>{meta(d).unit}과 다시 읽기</a>)}</div>
+      </>}
+      {f.practice && <section class="ld-practice" id="practice">
+        <p class="ld-kicker">{unit?'오늘 배운 말로':'종합 복습'}</p>
+        <h2>{unit?'연습문제':'역할을 나누어 말해 보기'}</h2>
+        {f.practice.map(([question,answer],i)=><div class="ld-exercise">
+          <b>{i+1}</b><div><p>{question}</p><details><summary>{i===f.practice.length-1?'예시 답안':'답과 해설'}</summary><p>{answer}</p></details></div>
+        </div>)}
+      </section>}
+      {f.task && <section class="ld-task" id="task">
+        <p class="ld-kicker">읽기와 쓰기</p>
+        <h2>{f.task.title}</h2><p>{f.task.prompt}</p>
+        <details><summary>풀이와 예시</summary><p class="ld-model">{f.task.model}</p><p>{f.task.why}</p></details>
+        <h3>스스로 확인하기</h3>
+        <p>{f.goal}</p>
+        <div class="ld-links">{f.scenes.map((s,i)=><a href={'#scene'+i}>{s.label} 다시 읽기 ↑</a>)}</div>
+      </section>}
+      {isText && <div class="ld-reader">
+        <aside class="ld-toc"><nav aria-label="본문 목차">
+          <strong>이 글에서</strong>
+          {headers.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
+        </nav></aside>
+        <div class="prose"><Content /></div>
+      </div>}
+      {related.length>0 && <div class="ld-links"><strong>회화로 연습하기</strong>{related.map(d=><a href={d.href}>{d.title}</a>)}</div>}
+      {book==='words' && <><div class="prose"><Content /></div><Words /></>}
+    </article>
+    {!isHome && <nav class="ld-paging" aria-label="문서 순서">
+      {prev&&<a href={prev.href}>← 이전<span>{prev.title}</span></a>}
+      <a href={catalog[0].href}>목차<span>{catalog===grammar?'문법서':'첫걸음'}</span></a>
+      {next&&<a href={next.href}>다음 →<span>{next.title}</span></a>}
+    </nav>}
+  </main>
+</Base>

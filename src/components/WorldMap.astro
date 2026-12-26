@@ -1,4 +1,5 @@
 ---
+import { terrainRoot } from '../lib/terrain';
 interface Props { layer?: string; group?: string; people?: string; compact?: boolean; }
 const { layer='relief', group='', people, compact=false } = Astro.props;
 const rangeRoot = '/canon-assets/v2.3.0/';
@@ -33,13 +34,14 @@ const initial = peoples.find(([id]) => id === people);
       <option value="6">탄깜 해안</option><option value="7">스킵다울강 일대</option><option value="8">초스틀로 산맥</option>
       <option value="9">아울란 북동부</option>
       <option value="10">흐루스크룽 서부</option><option value="11">흐루스크룽 동부 하천권</option>
+      <option value="12">카탄칼 지하 물길</option>
       <option value="" disabled>직접 이동</option>
     </select></label>
     <button type="button" class="map-fit" hidden>분포 중심 확대</button>
     <button type="button" class="map-expand" aria-pressed="false">크게 보기</button>
   </div>
   <div class="atlas-stage">
-    <img class="map-base" src="/canon-assets/v2.1.0/relief.webp" alt="흐루스크룽·아울란·카탄칼의 지형" width="3600" height="1800"/>
+    <img class="map-base" src={terrainRoot+(layer==='rivers'?'rivers':'relief')+'.webp'} alt={'흐루스크룽·아울란·카탄칼의 '+(layer==='rivers'?'수계':'지형')} width="3600" height="1800"/>
     {layer === 'precivil' && <noscript><img class="map-base" src={rangeRoot+'spread-pre-'+(initial?.[0] ?? 'all')+'.webp'} alt={'선사시대 말까지 확인된 '+(initial?.[1] ?? '다섯 종족')+'의 생활권'} width="3600" height="1800"/></noscript>}
     <canvas tabindex="0" hidden aria-label="세계 지도. 드래그 또는 화살표로 이동, 더하기와 빼기로 확대와 축소. 지도를 누르거나 가운데로 이동해 관측지 선택"></canvas>
     <div class="map-tools">

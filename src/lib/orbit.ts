@@ -21,8 +21,8 @@ void main() {
 
 async function loadImage(file:string) {
   const img = new Image();
-  const atlas=file==='relief'||file==='temperature';
-  img.src=(atlas?'/canon-assets/v2.1.0/':'/orbit/')+file+'.webp';
+  const atlas=file==='temperature';
+  img.src=(file==='relief'?'/canon-assets/v2.4.0/':atlas?'/canon-assets/v2.1.0/':'/orbit/')+file+'.webp';
   await img.decode();
   return img;
 }

@@ -1,3 +1,4 @@
+import { terrainRoot, terrainTiles, highlightWater } from './terrain';
 type Layer = { name: string; label: string; key: [string, string][] };
 type Habitat = [string, number, number, number, number, string];
 type Group = {id:string; title:string; items: Habitat[]};
@@ -8,11 +9,11 @@ const linkTo=(path:string,name:string)=>path+'#'+name.replaceAll('·','').replac
 const chostlo = [-20,28,5];
 const northeastAullan = [45,-10,6.3];
 const westHruskrung = [-141,17,7];
-const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12],chostlo,northeastAullan,westHruskrung,[-87,22,7.5]];
+const regions = [[0,0,1],[-97,15,1.52],[103,43,2.7],[55,-40,2.12],[-26,15,3.7],[66,-64,11],[-78,1,10],[7,-24,12],chostlo,northeastAullan,westHruskrung,[-87,22,7.5],[88.125,20.625,16]];
 type Overlay = HTMLCanvasElement | HTMLImageElement;
 const cache = new Map<string,Promise<ArrayBuffer>>();
 function bytes(path:string) {
-  if (!cache.has(path)) cache.set(path,fetch(atlasRoot+path).then(res=>{
+  if (!cache.has(path)) cache.set(path,fetch((path==='layers.json'?terrainRoot:atlasRoot)+path).then(res=>{
     if (!res.ok) throw Error(path);
     return res.arrayBuffer();
   }).catch(e=>{cache.delete(path);throw e;}));
@@ -65,6 +66,8 @@ function init(root:HTMLElement) {
   let ores:Deposit[]=[];
   let title='',note='', active='',selection='';
   let layers:Record<string,Layer>={}, pending=0;
+  const drawTiles=terrainTiles(render);
+  const detailStatus=document.createElement('span');
   const pixel=()=>Math.min(w/360,h/180)*zoom;
   function center() {
     x=clamp(x,Math.min(0,-180+w/(2*pixel())),Math.max(0,180-w/(2*pixel())));
@@ -78,8 +81,32 @@ function init(root:HTMLElement) {
     const L=w*.5-(180+x)*factor,T=h*.5-(90-y)*factor;
     ctx.setTransform(ratio,0,0,ratio,0,0);
     ctx.fillStyle='#bcdde4';ctx.fillRect(0,0,w,h);
-    ctx.imageSmoothingEnabled=zoom<3 || active==='relief' || active==='precivil';
+    ctx.imageSmoothingEnabled=active==='rivers'?!selection:zoom<3||active==='relief'||active==='precivil';
     ctx.drawImage(map,L,T,wid,hei);
+    const level=drawTiles(ctx,active,zoom,L,T,wid,w,h);
+    canvas.dataset.level=String(level);
+    const water=active==='rivers';
+    if(water||active==='precivil'||active==='relief') {
+      detailStatus.textContent=level===-1?' 상세 지도를 읽지 못해 전역 지도를 표시합니다.':
+        level===-2?' 상세 지도 불러오는 중…':water?
+        ' 현재 집수 면적 '+(level===16?'250':level===4?'2,500':'25,000')+'km² 이상을 표시합니다.':'';
+    }
+    if(water) {
+      const rows=layers.rivers.key;
+      const min=level===16?2:level===4?3:4;
+      const hidden=(i:number)=>(i>=2 && i<min)||(i===7 && level!==16);
+      key.querySelectorAll('button').forEach((button,i)=>{
+        button.disabled=hidden(i)&&rows[i][1]!==selection;
+      });
+      if(selection) {
+        const i=rows.findIndex(([,color])=>color===selection);
+        if(hidden(i)) indicator.textContent='더 확대하면 선택한 하천이 보입니다.';
+        else {
+          highlightWater(ctx,selection);
+          indicator.textContent='붉은색 · '+rows[i][0];
+        }
+      }
+    }
     if(mask) {
       ctx.imageSmoothingEnabled=zoom<=2 || active==='precivil';
       ctx.drawImage(mask,L,T,wid,hei);
@@ -103,7 +130,7 @@ function init(root:HTMLElement) {
     const spread = active==='precivil';
     const names:[string,number,number][] =zoom<3.25
       ? [['흐루스크룽',-112,16],['카탄칼',101,44],spread?['아울란',39,-42]:['아울란',44,-21]]
-      : [['스킵다울강',7.5,-24],['나이유마',66,-64.5],['탄깜',-77.79,1.28],['하즈투른',66.65,39.48],['파르샤웅',99.2,59.49],['흐루스크룽 중앙 고원',-120.7,24.8]];
+      : [['스킵다울강',7.517514,-23.949034+18/factor],['나이유마',66,-64.5],['탄깜',-77.79,1.28],['하즈투른',66.65,39.48],['파르샤웅',99.2,59.49],['흐루스크룽 중앙 고원',-120.7,24.8]];
     if (zoom>=3.25 || (spread && zoom>=2)) {
       // Keep the small Arangsangar lake district (16.8–20.2° S) clear at any pixel scale.
       names.push(['아랑상가르',36.96,spread ? -16.8+14/factor : -18.97]);
@@ -160,7 +187,7 @@ function init(root:HTMLElement) {
         item.addEventListener('click',()=>{
           selection=selection===c?'':c;
           const tmp=document.createElement('canvas');
-          if(selection&&map) {
+          if(selection&&map&&active!=='rivers') {
             tmp.width=map.naturalWidth;tmp.height=map.naturalHeight;
             const g=tmp.getContext('2d')!;
             g.drawImage(map,0,0);
@@ -203,7 +230,7 @@ function init(root:HTMLElement) {
       const surface=spread?'relief':bio||ore?'neutral':kind;
       const [values,pic,range]=await Promise.all([
         json<Record<string,Layer>>('layers'),
-        risk ? undefined : image(atlasRoot+surface+'.webp'),
+        risk ? undefined : image((['relief','rivers','neutral'].includes(surface)?terrainRoot:atlasRoot)+surface+'.webp'),
         spread ? image(root.dataset.rangeRoot+'spread-'+period+'-'+who+'.webp') : undefined
       ]);
       if(seq!==epoch)return;
@@ -304,13 +331,15 @@ function init(root:HTMLElement) {
       } else {
         const spec=layers[kind];title=spec.name+' · '+spec.label;note='';
         keys=spec.key.filter(([n])=>!['수역','Cwc','Ocean 바다','Lake 호수','Dsd','Dwd','Dfd'].some(z=>n.startsWith(z)));
-        if(kind!=='relief')note='범례를 선택하면 해당 유형만 붉게 표시됩니다.';
+        if(kind==='rivers')note='보라색은 지하 물길이 포함된 구간입니다. 7배부터 볼 수 있습니다.';
+        else if(kind!=='relief')note='범례를 선택하면 해당 유형만 붉게 표시됩니다.';
       }
       if(seq!==epoch)return;
       map=final;mask=overlay;active=kind;selection='';focus=where;dots=points;
       canvas.hidden=false;base.hidden=true;indicator.textContent='';
       intro.replaceChildren();const heading=document.createElement('strong');heading.textContent=title;
-      intro.append(heading,document.createTextNode(note));legend(keys,!spread&&!bio&&!ore&&kind!=='relief');
+      detailStatus.textContent='';
+      intro.append(heading,document.createTextNode(note),detailStatus);legend(keys,!spread&&!bio&&!ore&&kind!=='relief');
       if(route) {
         read.href=route;
         read.textContent=spread&&mollobolgeu?'아울란의 두 확산 경로 →':'본문 보기 →';
@@ -408,8 +437,13 @@ function init(root:HTMLElement) {
   };
   new ResizeObserver(resize).observe(stage);
   document.fonts.ready.then(render);
-  void refresh('layer');
   const original=root.dataset.layer!;
+  if(original==='rivers') {
+    const place=new URLSearchParams(location.search).get('region');
+    const index=place==='underground'?12:place==='skiipdaul'?7:0;
+    if(index){region.value=String(index);jump(regions[index]);}
+  }
+  void refresh('layer');
   if(!group&&original!=='hazards')return;
   const attach=(selector:string)=>{
     for(const h of document.querySelectorAll<HTMLElement>('.prose '+selector)) {

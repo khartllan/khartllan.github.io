@@ -187,7 +187,7 @@ export function mount(root,app){
     const msg={day:'낮',civil:'시민박명',nautical:'항해박명',astronomical:'천문박명',night:'밤'};
     q('h1').textContent=s.siteName;
     q('.sky-heading p').textContent=`${msg[sky.hagan.twilight]}  ·  ${Math.abs(s.lat).toFixed(2)}°${s.lat<0?'S':'N'}  ${Math.abs(s.lon).toFixed(2)}°${s.lon<0?'W':'E'}  ·  ${s.height_m.toLocaleString()} m`;
-    q('.sky-credit').textContent=(scale===1?'실제 시직경':'달 · 하간 '+scale+'배')+'   /   '+(s.terrain==='flat'?'평탄한 지평선':'500m 지형');
+    q('.sky-credit').textContent=(scale===1?'실제 시직경':'달 · 하간 '+scale+'배')+'   /   '+(s.terrain==='flat'?'평탄한 지평선':'50m 지형');
     const pin=q('[data-action=follow]');pin.setAttribute('aria-pressed',String(tracking));
     q('.sky-compass b').textContent=direction(az)+' '+degrees(az);q('.sky-compass span').textContent='고도 '+degrees(alt);
     q('.sky-controls span').textContent=degrees(fov);

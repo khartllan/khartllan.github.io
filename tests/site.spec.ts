@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { globSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 const language = '/인공어/고대-라르다라쓰어';
-const edition = 'v2.3.0';
+const edition = 'v2.4.0';
 const mapEdition = 'v2.1.0';
-const released = '2026-12-24';
+const released = '2026-12-26';
 const archive = '/canon/v2.0.0';
 const previousTitle = '카르틀란의 자연과 다섯 종족';
 const canonTitle = '카르틀란 분야별 설정집';
@@ -363,7 +363,7 @@ test('the public edition, versioned text, history and rights are linked', async 
   expect(toc).toEqual(currentPaths);
   await page.locator('.edition-nav').getByRole('link', { name: '변경 이력' }).click();
   await expect(page.locator('#rights')).toHaveText('저작권');
-  await expect(page.locator('section h2 a')).toHaveText([`${edition} · ${canonTitle}`, `v2.2.0 · ${canonTitle}`, `v2.1.0 · ${canonTitle}`, `v2.0.0 · ${previousTitle}`, `v1.0.0 · ${firstTitle}`]);
+  await expect(page.locator('section h2 a')).toHaveText([`${edition} · ${canonTitle}`, `v2.3.0 · ${canonTitle}`, `v2.2.0 · ${canonTitle}`, `v2.1.0 · ${canonTitle}`, `v2.0.0 · ${previousTitle}`, `v1.0.0 · ${firstTitle}`]);
   await page.locator('section h2 a').first().click();
   expect(new URL(page.url()).pathname).toBe(`/editions/${edition}/`);
   await expect(page.locator('.article-header time')).toHaveAttribute('datetime', released);
@@ -382,7 +382,7 @@ test('the public edition, versioned text, history and rights are linked', async 
   for (const term of ['아아쎄', '하위아', '카주빈', '쓰쿠우후', '몰로볼그', '완전한 육상 생물', '아랑상가르 산맥 북사면', '제국 원년(0)']) {
     expect(original).toContain(term);
   }
-  for (const path of ['/editions/', '/editions/v1.0.0/', `/editions/${edition}/`, '/editions/v2.2.0/', '/editions/v2.1.0/', '/editions/v2.0.0/', archive + '/']) {
+  for (const path of ['/editions/', '/editions/v1.0.0/', `/editions/${edition}/`, '/editions/v2.3.0/', '/editions/v2.2.0/', '/editions/v2.1.0/', '/editions/v2.0.0/', archive + '/']) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

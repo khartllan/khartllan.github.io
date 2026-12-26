@@ -245,7 +245,7 @@ $('location').onclick=()=>{
   <label>관측 고도 (m)<input type="number" name="height" step="any" required min="-1000" max="50000" value="${state.height_m}"></label>
   <label>장소 이름<input type="text" name="locationName" maxlength="36" value="${safe(state.siteName)}"></label>
   <label class="row"><input type="checkbox" name="keep">이 브라우저에 관측지 저장</label>
-  <p>기본 여섯 곳은 500m 지형의 산 능선을 반영합니다. 그 밖의 관측지는 해발 0m와 평탄한 지평선을 기본으로 사용합니다.</p>
+  <p>기본 여섯 곳은 50m 지형의 산 능선을 반영합니다. 그 밖의 관측지는 해발 0m와 평탄한 지평선을 기본으로 사용합니다.</p>
   <div class="modal-actions"><button type="button" id="viewMap">행성에서 선택</button><button class="primary">관측지 적용</button></div>`,data=>{
     const site={lat:+data.get('lat'),lon:+data.get('lon'),auto:!!data.get('auto'),name:data.get('locationName').trim(),height_m:+data.get('height')};
     if(data.get('keep')&&!saveSite(site))return '새 이름을 입력해 주세요.';
@@ -270,7 +270,7 @@ $('settings').onclick=()=>{
   const form = modal('카르틀란 천문대',`<p>${config.method==='daily-lagrange'?'일별 궤도표':'웹용 축약 궤도표'} · ${yearLabel(E)} ~ ${yearLabel(date(hi).year)} 초</p>
     <p>카르틀란의 1기준년은 평균 태양일 ${(Y/D).toFixed(6)}일입니다. 아래 시간은 기준 연초부터 세고, 지역 평균 태양시는 관측지의 경도를 반영합니다. 달력의 날짜는 역법 화면에서 확인하세요.</p>
     <p>천체의 상대 위치와 크기는 기하학적 계산입니다. 대기와 천체 표면은 시각화용 표현이며 구름과 대기 굴절은 반영하지 않습니다. 스페이스바로 재생을 제어합니다.</p>
-    <p>${state.terrain==='flat'?'수평선':'500m 지형'} · 관측 고도 ${state.height_m.toLocaleString('ko-KR')}m</p>
+    <p>${state.terrain==='flat'?'수평선':'50m 지형'} · 관측 고도 ${state.height_m.toLocaleString('ko-KR')}m</p>
     <p>혜성의 근접 시점과 일식의 초 단위 시각은 정밀 궤도표와 차이가 날 수 있습니다. 저장한 관측지와 개인 역법, 별자리는 이 브라우저에만 남습니다.</p>
     <p><a href="/astronomy/">천문·역법 읽기</a> · <a href="/observatory/about.txt" target="_blank" rel="noopener">계산 자료와 소프트웨어</a></p>
     <label>이 시각과 장소의 하늘 공유<input readonly name="share" value="${safe(url.href)}"></label>

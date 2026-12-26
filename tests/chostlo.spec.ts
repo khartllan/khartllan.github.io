@@ -25,6 +25,8 @@ test('the prehistoric range overlay zooms to Chostlo and leaves the original rel
   await expect(canvas).toBeVisible();
   await atlas.getByLabel('지도 지역').selectOption({ label:'초스틀로 산맥' });
   await expect(atlas.locator('.map-scale')).toContainText('5.0×');
+  // Compare like-for-like tiles, after the overview has given way to the regional relief.
+  await expect(canvas).toHaveAttribute('data-level','4');
   const relief = await frame();
   await layer.selectOption({ label: '다섯 종족의 확산' });
   await expect(atlas.locator('.map-info')).toContainText('트하카트강');
@@ -42,6 +44,7 @@ test('the prehistoric range overlay zooms to Chostlo and leaves the original rel
   await expect(atlas.locator('.map-info strong')).toContainText('지형');
   await expect(atlas.locator('.map-era')).toBeHidden();
   await expect(atlas.locator('.map-people')).toBeHidden();
+  await expect(canvas).toHaveAttribute('data-level','4');
   expect(await frame()).toEqual(relief);
 });
 
@@ -119,6 +122,7 @@ test('the northeastern Aullan range appears later and stays distinct from Naiyum
   await atlas.getByRole('button', { name:'아울란 북동부 확대' }).click();
   await expect(atlas.locator('.map-region option:checked')).toHaveText('아울란 북동부');
   await expect(atlas.locator('.map-scale')).toContainText('6.3×');
+  await expect(atlas.locator('canvas')).toHaveAttribute('data-level','4');
   // At the regional preset, inspect a four-degree square at 52°E 10°S.
   const purplePixels = () => atlas.locator('canvas').evaluate(async (el: HTMLCanvasElement) => {
     await new Promise(requestAnimationFrame);
@@ -127,7 +131,8 @@ test('the northeastern Aullan range appears later and stays distinct from Naiyum
     const pixels = el.getContext('2d')!.getImageData(x-2*degree, y-2*degree, 4*degree, 4*degree).data;
     let count = 0;
     for (let i = 0; i < pixels.length; i += 4) {
-      if (pixels[i+2] - pixels[i] > 20 && pixels[i+2] - pixels[i+1] > 25) count++;
+      // Violet has red above green. A lake with RGB (67,137,166) also passes both blue thresholds.
+      if (pixels[i] > pixels[i+1] && pixels[i+2] - pixels[i] > 20 && pixels[i+2] - pixels[i+1] > 25) count++;
     }
     return count;
   });

@@ -1,1 +1,4 @@
 * text=auto eol=lf
+
+public/voice-engine/assets/*.bin binary
+public/voice/*.wav binary

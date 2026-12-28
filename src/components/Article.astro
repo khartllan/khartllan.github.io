@@ -50,6 +50,10 @@ const isStub = !doc.markdown.rawContent().split('\n').some((line) => line.trim()
           </nav>
         }<h1>{doc.title}</h1></header>
         {headings.length > 0 && <details class="mobile-toc"><summary>이 문서의 목차</summary><nav aria-label="본문 목차"><ul>{headings.map((heading) => <li class:list={{subheading: heading.depth > 1}}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul></nav></details>}
+        {doc.slug === '인공어' && <nav class="observatory-links" aria-label="음성 편집실 바로가기">
+          <a href="/voice/">음성 편집실 ↗</a>
+          <div><a href="/voice/?input=ipa">IPA 직접 입력</a><a href="/voice/">고대 라르다라쓰어 예문 듣기</a></div>
+        </nav>}
         {observatory && <nav class="observatory-links" aria-label="천문대 바로가기">
           <a href="/observatory/">카르틀란 천문대</a>
           <div>{observatory.map(([view, label]) => <a href={`/observatory/#${view}`}>{label}</a>)}</div>

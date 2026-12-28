@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/voice.css';
+const icons = {
+  folder: 'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 10h18',
+  save: 'M6 3h12v18l-6-4-6 4Z',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2.24c-1.25.9-2 1-2 2.76 M12 17h.01',
+  tune: 'M3 6h5m4 0h9M3 18h10m4 0h4 M12 6a2 2 0 1 0-4 0 2 2 0 1 0 4 0 M17 18a2 2 0 1 0-4 0 2 2 0 1 0 4 0',
+  refresh: 'M20 10a8 8 0 1 0-1.2 7M20 4v6h-6',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  down: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  wave: 'M2 11v2 M6 7v10 M10 2v20 M14 6v12 M18 9v6 M22 11v2',
+  plus: 'M4 12h16 M12 4v16',
+  cross: 'M5 5l14 14M19 5 5 19',
+};
+---
+<Base title="음성 편집실" description="만든 언어의 발음을 직접 들어 보세요. 문자와 IPA 대응표를 만들고 목소리와 억양을 조절해 WAV로 저장할 수 있습니다." canonicalPath="/voice/">
+  <main id="main" tabindex="-1" class="vs">
+    <svg width="0" height="0" class="vs-defs" aria-hidden="true">{Object.entries(icons).map(([id,path])=><symbol id={'vs-'+id} viewBox="0 0 24 24"><path d={path} /></symbol>)}</svg>
+    <div class="vs-top">
+      <div><h1>음성 편집실</h1><span class="vs-ver">v1.0.0</span></div>
+      <div class="vs-actions">
+        <a href="/voice/credits/"><svg><use href="#vs-help"/></svg>이용 안내</a>
+        <button id="files"><svg><use href="#vs-folder"/></svg>불러오기</button>
+        <button id="store" class="vs-bordered"><svg><use href="#vs-save"/></svg>설정 저장</button>
+      </div>
+    </div>
+    <noscript>음성을 만들려면 자바스크립트를 켜 주세요. <a href="/voice/credits/">사용법과 자료 출처</a></noscript>
+    <div class="vs-grid">
+      <div class="vs-left">
+        <section class="vs-sheet" aria-label="문장 입력">
+          <div class="vs-row vs-lang">
+            <select id="language" aria-label="입력 방식과 언어">
+              <option value="ld">고대 라르다라쓰어 · 예제</option>
+              <option value="ipa">IPA 직접 입력</option>
+              <option value="new">＋ 내 언어 만들기</option>
+            </select>
+            <button id="rules"><svg><use href="#vs-tune"/></svg>표기 규칙</button>
+          </div>
+          <div class="vs-input" id="original">
+            <div class="vs-row"><label for="text">읽을 문장</label><button id="next">다른 예문<svg><use href="#vs-arrow"/></svg></button></div>
+            <textarea id="text" rows="2" maxlength="800" spellcheck="false" placeholder="내 언어로 문장을 입력하세요." dir="auto" autocomplete="off"></textarea>
+          </div>
+          <div class="vs-input vs-transcript">
+            <div class="vs-row"><label for="ipa">국제음성기호 <span>IPA</span></label>
+              <div><button id="restore" hidden>자동 변환으로 복원</button><button id="keyboard" aria-expanded="false" aria-controls="symbols"><svg><use href="#vs-plus"/></svg>기호 넣기</button></div>
+            </div>
+            <textarea id="ipa" rows="2" maxlength="800" spellcheck="false" placeholder="IPA를 입력하거나 고쳐 보세요." autocomplete="off"></textarea>
+            <div id="symbols" hidden>
+              <select id="category" aria-label="기호 종류"></select>
+              <div id="keys" class="vs-keys"></div>
+            </div>
+            <div class="vs-row vs-caption"><span id="inputHint"></span><span id="count"></span></div>
+            <div class="vs-error" id="inputError" role="alert"></div>
+          </div>
+          <div class="vs-deck">
+            <div class="vs-row"><span class="vs-ai"><svg><use href="#vs-wave"/></svg>AI 합성 음성</span><span id="time">0.00 / 0.00초</span></div>
+            <div class="vs-signal"><canvas id="waveform" aria-hidden="true"></canvas>
+              <input type="range" min="0" max="1000" value="0" step="1" id="seek" aria-label="재생 위치" disabled />
+            </div>
+            <div class="vs-row">
+              <button id="listen" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path id="glyph" d="M5 2 18 10 5 18Z"/></svg><span id="playText">듣기</span></button>
+              <button id="repeat" aria-pressed="false">반복</button>
+              <a id="wav" aria-disabled="true" download="khartllan-voice.wav"><svg><use href="#vs-down"/></svg>WAV 저장</a>
+            </div>
+            <audio id="audio" preload="metadata"></audio>
+            <progress id="progress" hidden></progress>
+            <span id="status" role="status">편집실을 준비하고 있습니다.</span>
+          </div>
+        </section>
+        <details class="vs-sheet vs-advanced" id="fine">
+          <summary>발음 미세 조정 <small id="edited"></small></summary>
+          <div class="vs-pad">
+            <p>조절할 소리를 고르세요. 문장의 음소가 바뀌면 개별 조정이 초기화됩니다.</p>
+            <div id="phones" class="vs-keys"></div>
+            <div id="unitBox" hidden>
+              <div class="vs-row"><strong id="selected"></strong><button id="undoPhone">선택 초기화</button><button id="undoAll">전체 초기화</button></div>
+              <div id="local" class="vs-controls"></div>
+              <div class="vs-row"><label for="target">다른 소리 섞기</label><select id="target"></select></div>
+              <div id="mix"></div>
+            </div>
+          </div>
+        </details>
+      </div>
+      <aside class="vs-sheet vs-voice" aria-label="목소리와 운율">
+        <div class="vs-pad">
+          <div class="vs-row"><h2><label for="actor">목소리</label></h2><button id="reset"><svg><use href="#vs-refresh"/></svg>초기화</button></div>
+          <select id="actor"></select>
+          <div id="sound"></div>
+        </div>
+        <details><summary>운율과 음색</summary><div class="vs-pad">
+          <div id="rhythm"></div>
+          <p>마침표 또는 가운데점으로 음절을 나누면 음절 사이 쉼이 적용됩니다. 물음표로 질문의 끝을 올릴 수 있습니다.</p>
+        </div></details>
+        <details><summary>발음과 억양 혼합</summary><div class="vs-pad">
+          <p>참고할 언어와 비중을 고르세요. 비워 두면 공통 발음으로 읽습니다.</p>
+          <div id="accents"></div>
+          <label class="vs-check"><input type="checkbox" id="split" />억양을 따로 설정</label>
+          <div id="rhythms" hidden></div>
+        </div></details>
+      </aside>
+    </div>
+    <div class="vs-note"><span>문장과 음성은 이 브라우저에서 처리됩니다.</span>
+      <a href="/voice/credits/">사용법과 자료 출처 ↗</a></div>
+    <dialog id="languageDialog" aria-labelledby="langTitle">
+      <form id="editor">
+        <div class="vs-row"><h2 id="langTitle">언어와 표기 규칙</h2><button type="button" data-close aria-label="닫기"><svg><use href="#vs-cross"/></svg></button></div>
+        <label for="langName">언어 이름</label><input id="langName" type="text" maxlength="48" required />
+        <div class="vs-row"><label for="table">표기와 IPA</label><button type="button" id="copyLD">예제 규칙 사용</button></div>
+        <p>한 줄에 한 쌍씩 <code>sh = ʃ</code>처럼 적으세요. 긴 표기를 먼저 읽습니다.</p>
+        <textarea id="table" rows="8" maxlength="32768" spellcheck="false" required></textarea>
+        <p role="alert" class="vs-error" id="tableError"></p>
+        <p>지금 편집 중인 문장에 적용합니다. 나중에도 쓰려면 설정을 저장하세요.</p>
+        <button class="vs-primary">적용하기</button>
+      </form>
+    </dialog>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="vs-row"><h2 id="libraryTitle">내 설정</h2><button data-close aria-label="닫기"><svg><use href="#vs-cross"/></svg></button></div>
+      <p>언어 규칙과 현재 문장, 발음 및 목소리 설정을 함께 저장합니다. 다른 기기로 옮길 때는 JSON 파일을 사용하세요.</p>
+      <form id="saveForm">
+        <label for="name">설정 이름</label><input type="text" id="name" required maxlength="64" />
+        <div class="vs-row"><button id="export" type="button">JSON으로 받기</button><button class="vs-primary">브라우저에 저장</button></div>
+      </form>
+      <div id="loadList">
+        <button id="import" class="vs-bordered">JSON 불러오기</button>
+        <input type="file" id="upload" hidden accept=".json,application/json" />
+        <div id="items"></div>
+      </div>
+      <p class="vs-error" role="alert" id="libError"></p>
+    </dialog>
+    <div id="notice" hidden role="status"></div>
+  </main>
+  <script is:inline defer src="/voice-engine/engine.js"></script>
+  <script is:inline type="module" src="/voice/app.js"></script>
+</Base>

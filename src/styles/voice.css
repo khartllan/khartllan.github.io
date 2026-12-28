@@ -1,0 +1,142 @@
+/* A compact work surface inside the same reading room. */
+body:has(.vs) .site-header { min-height: 82px }
+body:has(.vs) .subjects { display:none }
+.vs {
+  --blue:#2a58bf; --ink:#172b45; --secondary:#52617a; --line:#d9e0e9;
+  --tint:#f3f6fb; --focus:#315fc5;
+  width:min(1096px,100% - 64px); margin:0 auto 66px; color:var(--ink);
+  font-size:14px; line-height:1.55; letter-spacing:-.015em;
+}
+.vs :is(h1,h2,p) { margin:0 }
+.vs h1 { font-size:clamp(26px,3vw,35px);font-weight:720;letter-spacing:-.055em }
+.vs h2 { font-size:19px;letter-spacing:-.04em }
+.vs p,.vs .vs-caption,.vs small,.vs-note { font-size:12px;color:var(--secondary);font-weight:440;line-height:1.75 }
+.vs :is(input,textarea,button,select,a,summary):focus-visible { outline:2px solid var(--focus);outline-offset:3px }
+.vs svg { width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round }
+.vs svg.vs-defs { position:absolute;height:0;width:0 }
+.vs button,.vs a { display:inline-flex;gap:6px;align-items:center;justify-content:center;color:var(--secondary);font-weight:550;font-size:13px;min-height:34px;background:none;border:0;padding:0 }
+.vs :is(button,a):hover { color:var(--blue) }
+.vs :disabled,.vs [aria-disabled=true] { opacity:.5;cursor:default }
+.vs .vs-bordered { border:1px solid #c7d3e6;border-radius:8px;padding:7px 14px;color:var(--blue) }
+.vs .vs-bordered:hover { background:var(--tint) }
+.vs-top,.vs-top>div,.vs-actions,.vs-row,.vs-row>div,.vs-note,.vs-ai {
+  display:flex;align-items:center;gap:14px;min-width:0
+}
+.vs-top,.vs-row,.vs-note { justify-content:space-between }
+.vs-top { margin:35px 0 24px }
+.vs-top .vs-actions { gap:22px }
+.vs-ver { font-size:11px;letter-spacing:.025em;color:#345684;background:#eaf0f9;border-radius:5px;padding:3px 8px;font-weight:650 }
+.vs-grid { display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:24px;align-items:start }
+.vs-left,.vs-sheet { min-width:0 }
+.vs-sheet { border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 6px 18px rgb(38 55 80 / 4%) }
+.vs-pad,.vs-lang,.vs-input { padding:22px 26px }
+.vs-lang button { white-space:nowrap }
+.vs-lang { padding-block:15px;border-bottom:1px solid var(--line) }
+.vs :where(input[type=text],select,textarea) { border:1px solid #cad4e1;background:#fff;border-radius:8px;color:var(--ink);font:inherit;min-width:0;max-width:100%;padding:10px 12px }
+.vs select { padding-right:8px;cursor:pointer }
+.vs-lang select { font-weight:650;width:auto;max-width:calc(100% - 98px);color:var(--ink);border:0;background:var(--tint);padding:9px 11px }
+.vs-input { padding-block:12px }
+.vs-input label,.vs dialog label { font-size:13px;font-weight:650 }
+.vs-input label span { color:var(--blue);font-size:12px;letter-spacing:.04em }
+.vs-input textarea { display:block;width:100%;padding:5px 0;resize:vertical;min-height:74px;font:450 24px/1.48 'Noto Sans Variable','Noto Sans KR Variable',sans-serif;letter-spacing:-.02em;border:0;border-radius:3px }
+.vs-input textarea::placeholder { font-size:16px;color:#77859b;letter-spacing:0 }
+.vs-input .vs-row,.vs-input .vs-row>div { flex-wrap:wrap;gap:3px 12px }
+.vs-input button { color:var(--blue);font-size:12px }
+.vs-transcript { background:#f6f8fc;border-top:1px solid #e4e9f1;padding-bottom:16px }
+.vs-transcript textarea { color:#254f9e;letter-spacing:.012em;background:transparent;font-weight:400 }
+.vs #symbols { padding:12px 0 }
+.vs #category { font-size:13px;padding:6px }
+.vs-error:not(:empty),.vs p.vs-error:not(:empty) { margin-top:8px;color:#a4312c;font-size:13px }
+.vs-deck { --focus:#e1edff;background:#192f52;color:white;border-radius:0 0 15px 15px;padding:18px 26px 16px }
+.vs-ai { font-size:12px;gap:8px;font-weight:550;color:#dde8fa }
+.vs-ai svg { stroke-width:2.2;color:#9ec2ff }
+.vs #time { font-size:12px;font-variant-numeric:tabular-nums;color:#cfddf6 }
+.vs-signal { height:58px;margin:5px 0 10px;position:relative;display:grid;align-items:center }
+.vs #waveform,.vs #seek { position:absolute;width:100%;height:100%;inset:0 }
+.vs #seek { cursor:pointer;margin:0;opacity:0 }
+.vs-signal:focus-within { outline:1px solid #bee0ff;outline-offset:1px }
+.vs-deck :is(button,a) { color:#e7f0ff;min-height:40px;letter-spacing:.01em }
+.vs-deck :is(button,a):hover { color:white;text-decoration:underline }
+.vs-deck #listen { border-radius:22px;color:#183461;background:#fff;font-size:14px;font-weight:700;padding:0 20px;gap:8px }
+.vs #listen:hover { text-decoration:none;background:#e1ebff }
+.vs #listen svg { fill:currentColor;stroke:none;width:15px;height:15px }
+.vs #repeat { padding:0 11px;border-radius:8px;min-height:35px }
+.vs #repeat[aria-pressed=true] { background:#376aff;color:#fff }
+.vs #wav { margin-left:auto }
+.vs #status { display:block;margin-top:10px;color:#c1d2ed;font-size:12px }
+.vs progress { display:block;width:100%;height:6px;margin-top:14px;accent-color:#bad2ff }
+.vs-voice details,.vs-advanced[open] .vs-pad { border-top:1px solid var(--line) }
+.vs-advanced { margin-top:16px }
+.vs details .vs-pad { padding-top:2px }
+.vs summary { display:flex;gap:10px;align-items:center;list-style:none;font-size:14px;padding:18px 26px;font-weight:650 }
+.vs summary::-webkit-details-marker { display:none }
+.vs summary::after { content:"";margin-left:auto;width:7px;height:7px;transform:rotate(45deg);border:solid var(--secondary);border-width:0 1.5px 1.5px 0 }
+.vs details[open] summary::after { transform:rotate(225deg) }
+.vs summary:hover { color:var(--blue) }
+.vs #actor { display:block;margin-top:14px;width:100% }
+.vs .vs-level { margin-top:20px }
+.vs .vs-level label,.vs #unitBox label { font-size:13px;font-weight:560 }
+.vs output { font-size:13px;font-variant-numeric:tabular-nums;font-weight:650;color:var(--blue) }
+.vs .vs-level input { --pct:50%; display:block;appearance:none;cursor:pointer;width:100%;margin:6px 0 0;height:22px;border:0;border-radius:6px;background:linear-gradient(to right,var(--blue) var(--pct),#e1e7ef var(--pct)) center/100% 4px no-repeat }
+.vs .vs-level input::-webkit-slider-thumb { appearance:none;background:white;border:4px solid var(--blue);box-shadow:0 1px 4px #172d5730;width:16px;height:16px;border-radius:50% }
+.vs .vs-level input::-moz-range-thumb { background:white;border:4px solid var(--blue);width:9px;height:9px;border-radius:50% }
+.vs-voice details .vs-level:first-child { margin-top:2px }
+@media (max-width:355px) { .vs #rules svg { display:none } .vs #language { font-size:12px;max-width:calc(100% - 58px) } .vs #count { display:none } }
+.vs-voice details p { margin-top:13px }
+.vs-voice .vs-check { display:flex;align-items:center;gap:6px;font-size:13px;margin:12px 0;cursor:pointer }
+.vs .vs-group { display:flex;gap:8px;align-items:center;margin-top:10px }
+.vs-group select { max-width:100%;flex:1;font-size:13px;padding:7px }
+.vs-group input { width:70px;accent-color:var(--blue) }
+.vs-group output { min-width:36px;text-align:right;font-size:11px }
+.vs-group button { min-width:25px }
+.vs-note { margin:22px 0;flex-wrap:wrap;gap:2px 15px }
+.vs-note a { font-size:12px }
+.vs-keys { display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:14px }
+.vs-keys button { color:var(--ink);font:500 17px 'Noto Sans Variable',sans-serif;background:white;border:1px solid var(--line);border-radius:7px;min-width:33px;min-height:37px;padding:0 6px;position:relative }
+.vs-keys .new-word { margin-left:7px }
+.vs-keys button.changed:after { content:"";background:currentColor;position:absolute;bottom:2px;width:4px;height:4px;border-radius:50% }
+.vs-keys button:hover { background:#eff4ff }
+.vs-keys button[aria-pressed=true] { background:var(--blue);color:white;border-color:var(--blue) }
+.vs-advanced[open] .vs-pad { padding-top:16px }
+.vs #unitBox { margin-top:16px }
+.vs #unitBox>div button { font-size:12px }
+.vs #undoPhone { margin-left:auto }
+.vs-controls { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-bottom:16px }
+.vs dialog { padding:28px;border:1px solid var(--line);border-radius:16px;color:var(--ink);width:min(460px,100% - 28px);max-height:90dvh }
+.vs dialog::backdrop { background:#11213d61 }
+.vs dialog label { display:block;margin-block:12px 7px }
+.vs dialog :is(textarea,input[type=text]) { width:100% }
+.vs dialog textarea { resize:vertical;line-height:1.65;margin-top:10px;display:block }
+.vs dialog p { margin-top:10px }
+.vs dialog button[data-close] { min-width:36px }
+.vs .vs-primary { display:flex;margin-left:auto;margin-top:14px;background:var(--blue);color:#fff;padding:9px 16px;border-radius:9px }
+.vs .vs-primary:hover { color:white;background:#224aa5 }
+.vs #items>div { border-top:1px solid var(--line);padding:10px 0 }
+.vs #items button:first-child { text-align:left;justify-content:flex-start;color:var(--blue);flex:1;word-break:break-all }
+.vs #import { margin-block:14px }
+.vs #notice { position:fixed;bottom:30px;left:50%;transform:translateX(-50%);max-width:90%;background:#172b45;color:white;border-radius:10px;padding:12px 20px;z-index:50 }
+@media (max-width:840px) {
+ .vs { width:min(660px,100% - 36px) }
+ .vs-top { margin-block:22px 16px;flex-wrap:wrap;gap:8px }
+ .vs-top .vs-actions { gap:15px }
+ .vs-grid { grid-template-columns:1fr;gap:16px }
+ .vs .vs-pad,.vs .vs-lang,.vs .vs-input,.vs .vs-deck,.vs summary { padding-inline:18px }
+ .vs-input textarea { font-size:20px;min-height:65px }
+ .vs-controls { column-gap:20px }
+ .vs .vs-voice .vs-pad { padding-block:16px }
+ .vs .vs-voice details .vs-pad { padding-top:0 }
+ .vs .vs-level { margin-top:15px }
+ .vs .vs-level input { height:28px }
+}
+@media (max-width:490px) {
+ .vs-top .vs-actions { justify-content:space-between;width:100%;gap:0 }
+ .vs .vs-actions :is(button,a),.vs-lang button { font-size:12px }
+ .vs .vs-actions .vs-bordered { padding:4px 8px }
+ .vs-lang select { font-size:13px;padding-inline:6px;max-width:calc(100% - 80px) }
+ .vs-row { gap:8px }
+ .vs-input textarea { font-size:18px }
+ .vs-controls { grid-template-columns:1fr }
+ .vs-deck #listen { padding-inline:16px }
+ .vs-deck #repeat { padding:0 6px }
+ .vs dialog { padding:20px }
+}

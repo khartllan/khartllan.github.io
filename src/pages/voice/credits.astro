@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base
+  title="음성 편집실 이용 안내"
+  description="인공어의 표기를 IPA로 변환하고 합성 음성을 듣는 방법, 설정 저장과 공유 방법, 학습 자료와 소프트웨어의 출처를 안내합니다."
+  canonicalPath="/voice/credits/"
+>
+  <main id="main" tabindex="-1" class="search-main">
+    <header class="article-header">
+      <a class="text-link" href="/voice/">← 음성 편집실로 돌아가기</a>
+      <h1>음성 편집실 이용 안내</h1>
+      <nav aria-label="이용 안내 목차">
+        <a href="#guide">사용법</a>
+        <a href="#sharing">저장과 공유</a>
+        <a href="#data">학습 자료</a>
+        <a href="#software">소프트웨어</a>
+      </nav>
+    </header>
+    <div class="prose">
+      <p>음성 편집실은 국제음성기호(IPA)를 바탕으로 <strong>AI 합성 음성</strong>을 만듭니다.
+        예제 언어인 고대 라르다라쓰어로 시작하거나 직접 만든 언어의 발음을 들어 보세요.</p>
+
+      <h2 id="guide">첫 문장 읽기</h2>
+      <ol>
+        <li><strong>문장을 입력하세요.</strong> IPA를 직접 적거나, 언어의 표기와 발음 규칙을 이용해 IPA로 바꿀 수 있습니다.</li>
+        <li><strong>변환된 IPA를 확인하세요.</strong> 예를 들어 <code>sh = ʃ</code>라는 규칙을 쓰면 <code>eshmil</code>은 <code>eʃmil</code>이 됩니다. 규칙은 한 줄에 하나씩 적습니다. <code>s</code>와 <code>sh</code>가 모두 있으면 더 긴 표기를 먼저 읽습니다.</li>
+        <li><strong>소리를 들어 보세요.</strong> 원하는 발음에 맞게 IPA를 고치고, 음색이나 속도를 바꿔 다시 들어 보세요. 물음표를 붙이면 말끝의 음높이가 올라갑니다.</li>
+      </ol>
+      <p>합성음은 입력한 발음에 대한 근삿값입니다. 특히 드문 음소나 익숙하지 않은 자음 조합은 의도와 다르게 들릴 수 있습니다. 음색은 여러 녹음에서 음높이와 음향 특성이 비슷한 것들을 묶어 얻은 대표값입니다.</p>
+
+      <h2 id="sharing">저장과 공유</h2>
+      <p>브라우저가 필요한 모델 파일을 내려받아 기기에서 음성을 만듭니다. 처음 합성할 때는 내려받는 데 시간이 걸릴 수 있습니다. 입력한 문장은 합성을 위해 서버로 보내지 않습니다.</p>
+      <p>내 언어의 표기 규칙만 공유하려면 문장과 IPA를 모두 비우고 설정을 저장하세요. 직접 저장한 설정은 현재 브라우저에 남습니다. 사이트 데이터를 지우거나 기기를 바꾸기 전에 JSON 파일로 내보내세요. <strong>JSON에는 문장과 음색 설정이 함께 들어갑니다.</strong> 파일을 다른 사람에게 보내기 전에 내용을 확인해 주세요.</p>
+      <p>소리만 공유하려면 WAV 파일로 저장하세요. 공유할 때는 AI로 합성한 음성임을 밝혀 주세요. 실제 인물이 한 말로 오해할 수 있는 방식으로 사용하지 말고, 공개할 문장의 저작권과 개인정보도 확인해 주세요.</p>
+
+      <h2 id="data">학습에 사용한 음성 자료</h2>
+      <p>녹음에서 표본을 선별하고 표본율과 음량을 조정했습니다. 발음을 전사하고 음소와 녹음 구간을 맞춘 뒤 음향 특징을 추출했습니다.</p>
+      <p>아래 여섯 자료의 음성에는 <a href="https://creativecommons.org/licenses/by/4.0/deed.ko">저작자표시 4.0 국제(CC BY 4.0)</a>가 적용됩니다.</p>
+      <dl>
+        <dt><a href="https://huggingface.co/datasets/google/fleurs">FLEURS</a></dt>
+        <dd>Google Research, Alexis Conneau 외 · <a href="https://arxiv.org/abs/2205.12446">2022년 논문</a></dd>
+        <dt><a href="https://www.openslr.org/40/">Zeroth-Korean</a></dt>
+        <dd>Zeroth Project · <a href="https://huggingface.co/datasets/Bingsu/zeroth-korean">Bingsu 제공 판본</a></dd>
+        <dt><a href="https://huggingface.co/datasets/NahwAI/arabic-tashkeel-speech">Nahw Arabic Tashkeel Speech Dataset</a></dt>
+        <dd>Nahw.ai, 2026</dd>
+        <dt><a href="https://huggingface.co/datasets/MBZUAI/ClArTTS">ClArTTS</a></dt>
+        <dd>MBZUAI, Ajinkya Kulkarni, Atharva Kulkarni, Sara Abedalmon'em Mohammad Shatnawi, Hanan Aldarmaki · <a href="https://doi.org/10.21437/Interspeech.2023-2224">2023년 논문</a></dd>
+        <dt><a href="https://huggingface.co/datasets/aangelakis/STOMA/blob/main/README.md">STOMA</a></dt>
+        <dd>Michail Raptakis, Stavroula Maria Moutzouri, Christos Giannaros, Anastasia Kechagia, Olympia Simantiraki, Alexandros Angelakis, Yannis Stylianou, George P. Kafentzis, Yannis Pantazis · <a href="https://doi.org/10.1007/s10579-026-09973-1">2026년 논문</a></dd>
+        <dd>저자들이 만든 녹음, 화자 메타데이터와 주석에 적용됩니다. <a href="https://github.com/aangelakis/STOMA#license">STOMA의 이용 조건</a>은 CGL Text Bank 등 제3자의 대본을 제외합니다. 각 원문의 권리는 원권리자에게 있습니다.</dd>
+        <dt><a href="https://huggingface.co/datasets/ai4kazakh/KazakhTTS2">KazakhTTS2</a></dt>
+        <dd>ISSAI, Saida Mussakhojayeva, Yerbolat Khassanov, Huseyin Atakan Varol · <a href="https://aclanthology.org/2022.lrec-1.578/">2022년 논문</a></dd>
+      </dl>
+      <p>다음 자료에는 <a href="https://creativecommons.org/licenses/by/3.0/deed.ko">저작자표시 3.0 Unported(CC BY 3.0)</a>가 적용됩니다.</p>
+      <dl>
+        <dt><a href="https://hdl.handle.net/20.500.12185/275">NCHLT isiZulu Speech Corpus</a></dt>
+        <dd>Charl van Heerden 외</dd>
+        <dd lang="en">The Department of Arts and Culture of the government of the Republic of South Africa (DAC), Council for Scientific and Industrial Research (CSIR) and North-West University (NWU).</dd>
+      </dl>
+      <p>위 라이선스는 각 원자료에 관한 안내입니다. 출처 표시는 자료 제공자나 녹음 참여자의 후원 또는 보증을 의미하지 않습니다.</p>
+
+      <h2 id="software">소프트웨어</h2>
+      <p>브라우저에서 음성을 합성할 때 <a href="https://github.com/microsoft/onnxruntime/tree/v1.22.0">ONNX Runtime Web 1.22.0</a>을 사용합니다. Microsoft의 <a href="/voice-engine/LICENSE-onnxruntime.txt">MIT 라이선스 전문</a>과 <a href="/voice-engine/ThirdPartyNotices.txt">제3자 고지문</a>을 확인할 수 있습니다.</p>
+      <p>학습 자료 준비에 <a href="https://github.com/espeak-ng/espeak-ng">eSpeak NG</a>와 <a href="https://github.com/xinjli/allosaurus">Allosaurus</a>를, 녹음과 합성 음성의 품질 평가에 UTMOS를 사용했습니다.</p>
+    </div>
+    <a class="primary-link" href="/voice/">음성 편집실로 돌아가기 <span aria-hidden="true">→</span></a>
+  </main>
+</Base>
+
+<style>
+  h1 { margin-top: 0.6rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 1rem; font-size: 0.875rem; color: var(--accent); }
+  nav a:hover, .text-link:hover { text-decoration: underline; }
+  code { padding: 0.1em 0.35em; background: var(--wash); color: var(--ink); font-family: inherit; }
+  li + li { margin-top: 0.75rem; }
+  dl { margin-block: 1rem 1.75rem; border-bottom: 1px solid var(--line); }
+  dt { padding-top: 0.9rem; border-top: 1px solid var(--line); font-weight: 600; }
+  dd { margin: 0.35rem 0 1rem; line-height: 1.8; font-size: 0.875rem; }
+</style>

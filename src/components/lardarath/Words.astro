@@ -1,5 +1,6 @@
 ---
 import { units, turns, words, url } from '../../lib/lardarath';
+import Readings from './Readings.astro';
 const letters=[...new Set(words.map(w=>w.word[0].toUpperCase()))];
 ---
 <div class="ld-search ld-js" hidden>
@@ -19,6 +20,7 @@ const letters=[...new Set(words.map(w=>w.word[0].toUpperCase()))];
         <summary><strong>{w.word}</strong><small>{w.kind}</small><span>{w.meaning}</span></summary>
         <div class="ld-senses">
           {w.forms.length>0 && <p>관련 어형　{w.forms.join(' · ')}</p>}
+          <Readings examples={[...new Set([w.word,...w.forms.map(form=>form.trim())])]} />
           {w.added.length>0 && <p>함께 익힐 어휘　{w.added.map(n=><a href={units[n-1].href+'#extra'}>{n}과</a>)}</p>}
           {w.uses.length===0 && !w.forms.length && !w.added.length && <p>입문서 본문 밖의 어휘입니다.</p>}
           {w.uses.length>0 && <div class="ld-eg">{w.uses.slice(0,2).map(u=><p><a href={u.href}>{u.id}　{turns.get(u.id)?.say}</a><br/>{turns.get(u.id)?.translation}</p>)}</div>}

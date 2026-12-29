@@ -205,3 +205,48 @@
 .ld-task details {margin-top:14px;color:var(--tea)}
 .ld .ld-model {font:1.16em/1.6 var(--serif); margin:14px 0 6px;}
 .ld .ld-task .ld-links {margin-top:18px;font-size:13px}
+
+/* Each newline starts a new column to the left. Keep the font's own advances. */
+@font-face {
+  font-family:"Ancient Lardarath";
+  src:url('/fonts/Lardarath-Regular.ttf') format('truetype');
+  font-display:block;
+}
+.ld .ld-ink {
+  writing-mode:vertical-rl; text-orientation:upright; white-space:pre;
+  font:36px/1.22 "Ancient Lardarath"; color:#173630;
+  letter-spacing:0; word-spacing:0; display:inline-block; vertical-align:top;
+}
+.ld-script-tools,.ld-greeting {display:flex; align-items:center; gap:12px; justify-content:space-between}
+.ld-script-tools {
+  margin:0 0 24px; padding:12px 0; flex-wrap:wrap; font-size:15px;
+  color:var(--tea); border-block:1px solid var(--rule)
+}
+.ld-script-tools label {cursor:pointer; font-weight:650}
+.ld-script-tools input {accent-color:var(--tea); vertical-align:middle; width:17px; height:17px}
+.ld-script-tools small {color:#485952; font-size:14px; margin-right:auto}
+.ld-script-tools:has(#ld-writing:not(:checked)) ~ :not(#script-key) .ld-parallel {display:none}
+.ld .ld-about-script {margin:18px 0}
+.ld .ld-about-script summary,.ld #script-key summary {color:var(--tea); font-weight:650; cursor:pointer}
+.ld .ld-about-script p,.ld #script-key p {margin:10px 0}
+.ld #script-key {border-top:1px solid var(--rule); padding:24px 0; scroll-margin-top:80px}
+.ld #script-key h3 {margin:18px 0 6px}
+.ld .ld-readings {display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px; margin:16px 0}
+.ld .ld-readings figure {
+  flex:0 1 auto; margin:0; padding:10px; text-align:center;
+  max-width:100%; min-width:0; overflow:auto; background:#f2f6f1; border-radius:5px
+}
+.ld .ld-readings figure {direction:rtl}
+.ld .ld-readings figcaption {direction:ltr; font:16px/1.45 var(--serif); color:#234e44; margin:8px 0 0; max-width:24ch; overflow-wrap:anywhere}
+.ld .ld-turn-script {direction:rtl; text-align:center; margin:14px 0; padding:6px; background:#f4f7f3; border-left:2px solid #9cb4a8; overflow:auto; max-width:100%}
+.ld .ld-term-script {display:block; margin:8px 0 0}
+.ld .ld-term-script .ld-ink {font-size:32px}
+.ld-exercise>div,.ld-page,.ld-guide,.ld-sample,.ld-greeting>div {min-width:0}
+@media(max-width:620px) {
+  .ld .ld-ink {font-size:32px}
+  .ld .ld-script-tools {gap:8px}
+}
+/* Avoid laying out a thousand rows while the initial search scope is loading. */
+@media screen and (scripting:enabled) {
+  .ld-search[hidden] ~ .ld-dictionary:last-child {display:none}
+}

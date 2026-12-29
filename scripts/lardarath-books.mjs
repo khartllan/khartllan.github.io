@@ -8,7 +8,7 @@ const two = n => String(n).padStart(2,'0');
 const contents = Array.from({length:16},(_,i)=>i+1).flatMap(n=>
   ['첫걸음/'+two(n),...(n%4?[]:['첫걸음/복습'+n/4])]);
 const sections = Array.from({length:12},(_,i)=>i===2?'명사':'문법/'+two(i+1));
-const paths = {sheet:['문법-요약'],grammar:sections,words:['단어장'],primer:['발음-체계',...contents,'단어장','문법-요약']};
+const paths = {parallel:contents.filter(f=>!f.includes('복습')),sheet:['문법-요약'],grammar:sections,words:['단어장'],primer:['발음-체계',...contents,'단어장','문법-요약']};
 const fonts = (await readdir('dist/_astro')).filter(x=>x.endsWith('.css'));
 const fontCSS = (await Promise.all(fonts.map(f=>readFile('dist/_astro/'+f,'utf8'))))
   .flatMap(s=>s.match(/@font-face\s*{[^}]+}/g)||[]).join('\n');
@@ -23,17 +23,20 @@ try {
       const {pathname}=new URL(route.request().url());
       if(pathname==='/')return route.fulfill({contentType:'text/html',body:
         '<!doctype html><html lang="ko"><meta charset="utf-8"><style>'+fontCSS+css+'</style><body></body></html>'});
-      if(!/^\/_astro\/[-.\w]+\.woff2?$/.test(pathname))return route.abort();
+      if(pathname!=='/fonts/Lardarath-Regular.ttf'&&!/^\/_astro\/[-.\w]+\.woff2?$/.test(pathname))return route.abort();
       return route.fulfill({path:resolve('dist'+pathname)});
     });
     await page.goto('https://www.khartllan.com/');
     await page.emulateMedia({media:'print'});
     const sources=await Promise.all(files.map(read));
     const stats=await page.evaluate(async ({kind,sources})=>{
-      const books={primer:'첫걸음',grammar:'문법',words:'어휘집',sheet:'문법 요약'};
+      const books={parallel:'고대 문자 대화집',primer:'첫걸음',grammar:'문법',words:'어휘집',sheet:'문법 요약'};
       const title='고대 라르다라쓰어 '+books[kind];
       document.title=title;
       const articles=sources.map(s=>new DOMParser().parseFromString(s,'text/html').querySelector('article'));
+      if(kind!=='parallel')for(const a of articles){
+        a.querySelectorAll('.ld-parallel,.ld-script-tools,#script-key').forEach(node=>node.remove());
+      }
       const el=(name,text='',style='')=>{
         const t=document.createElement(name);
         t.className=style;t.textContent=text;
@@ -43,6 +46,10 @@ try {
       const glyphs=[...new Set(articles.map(a=>a.textContent).join('')+title+'목차 카르틀란 읽는 법 차례 쪽 인쇄본 부록 어휘 찾아보기 해답과 해설')].join('');
       await Promise.all(['Noto Sans Variable','Noto Sans KR Variable'].map(f=>document.fonts.load('16px "'+f+'"',glyphs)));
       await document.fonts.ready;
+      if(kind==='parallel'){
+        const faces=await document.fonts.load('36px "Ancient Lardarath"','\ue001');
+        if(!faces.length) throw Error('Missing Lardarath font');
+      }
       const toc=[],answers=[],terms=[];
       let n=0,box,head;
       function leaf(label,style=''){
@@ -101,7 +108,28 @@ try {
       for(const a of articles){
         const h=a.querySelector('h1').textContent;
         const {chapter,unit,book,review}=a.dataset;
-        if(book==='sheet'){
+        if(kind==='parallel'){
+          for(const scene of a.querySelectorAll('.ld-spread')){
+            leaf(h,'parallel');
+            box.append(el('h1',scene.querySelector('h2').textContent));
+            box.append(el('p','오른쪽 열부터 위에서 아래로 읽습니다.','direction'));
+            const rows=el('div','','lines-of-dialogue');
+            for(const turn of scene.querySelectorAll('.ld-turn')){
+              const row=el('div','','ld-turn');
+              const line=el('div');
+              line.append(turn.querySelector('b'),turn.querySelector('.ld-original'),turn.querySelector('.ld-ko'));
+              row.append(line,turn.querySelector('.ld-ink'));
+              rows.append(row);
+            }
+            box.append(rows);
+            let size=40;
+            while((rows.scrollHeight>rows.clientHeight+1||rows.scrollWidth>rows.clientWidth+1)&&size>21){
+              rows.style.setProperty('--size',--size+'px');
+            }
+            if(rows.scrollHeight>rows.clientHeight+1||rows.scrollWidth>rows.clientWidth+1)
+              throw Error('Check dialogue boundaries on page '+n+' '+rows.scrollHeight+'x'+rows.scrollWidth);
+          }
+        }else if(book==='sheet'){
           let i=0;
           for(const item of [...a.querySelector('.prose').children]){
             if(item.tagName==='H2'){
@@ -215,6 +243,7 @@ try {
         entries:document.querySelectorAll('.term').length,tasks:document.querySelectorAll('.ld-task').length,questions:document.querySelectorAll('.ld-exercise').length};
     },{kind,sources});
     console.log(kind,stats);
+    if(kind==='parallel'&&(stats.turns!==209||stats.count!==48))throw Error('Incomplete dialogue book');
     if(stats.overflow.length)throw Error('Check page boundaries in '+kind);
     await page.pdf({path:'dist/lardarath/'+kind+'.pdf',preferCSSPageSize:true,printBackground:true,outline:true,tagged:true});
     await page.close();

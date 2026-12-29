@@ -1,0 +1,9 @@
+---
+import Writing from './Writing.astro';
+import {phrases} from '../../lib/lardarath-script';
+interface Props { examples?:string[]; text?:string }
+const {text='',examples=phrases(text)}=Astro.props;
+---
+{examples.length>0 && <div class="ld-readings ld-parallel">
+  {examples.map(example=><figure><Writing text={example} /><figcaption>{example}</figcaption></figure>)}
+</div>}

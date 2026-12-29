@@ -1,0 +1,6 @@
+---
+import { transcribe } from '../../lib/lardarath-script';
+interface Props { text:string; limit?:number }
+const {text,limit}=Astro.props;
+---
+<span class="ld-ink" role="img" data-roman={text} aria-label={'고대 문자 · '+text}>{transcribe(text,limit)}</span>

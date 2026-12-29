@@ -68,3 +68,14 @@ dt,dd{margin:0;padding:.52em .8em;font-size:.95em}
 .answer p{font-size:.96em}
 .memo h3{margin-top:1.7em}
 .memo .lines{margin:0}
+
+.parallel h1 {font-size:19pt; margin:0 0 2mm}
+.parallel .direction {font-size:10pt; color:#476d60; margin:0 0 3mm}
+.parallel .lines-of-dialogue {height:222mm; display:flex; flex-direction:column; justify-content:space-evenly}
+.parallel .ld-turn {display:flex; align-items:center; justify-content:space-between; gap:5mm; flex:none; border-bottom:1px solid #d8e1dc; padding:1mm 0; margin:0}
+.parallel .ld-turn b {font-size:10pt; color:#17624f}
+.parallel .ld-turn b.second {color:#97471f}
+.parallel .ld-original {font:clamp(12pt,calc(var(--size,40px)*.55),15pt)/1.32 Georgia,serif; margin:1mm 0}
+.parallel .ld-original a {color:#163d33; text-decoration:none}
+.parallel .ld-ko {font-size:10pt; line-height:1.45; margin:0}
+.parallel .ld-ink {flex:none; writing-mode:vertical-rl; text-orientation:upright; white-space:pre; font:var(--size,40px)/1.22 'Ancient Lardarath'; letter-spacing:0; word-spacing:0; color:#163d33}

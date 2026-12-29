@@ -22,6 +22,10 @@ test('the full course, author corrections and exercises are in the static HTML',
     tokens+=await page.locator('.ld-original a').count();
     const turns=await page.locator('.ld-turn').evaluateAll(rows=>rows.map(row=>row.id));
     turns.forEach(id=>ids.add(id));
+    await page.locator('#ld-writing').check();
+    await expect(page.locator('.ld-turn .ld-ink:visible')).toHaveCount(turns.length);
+    expect(await page.locator('.ld-turn').evaluateAll(rows=>rows.every(row=>
+      row.querySelector('.ld-original')!.textContent===row.querySelector('.ld-ink')!.getAttribute('data-roman')))).toBeTruthy();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
     if(i===5)await expect(page.locator('#t05-06')).toContainText('nub norunen');
     if(i===8)await expect(page.locator('#t08-03')).toContainText('nu thoi rothalu');
@@ -41,6 +45,10 @@ test('the full course, author corrections and exercises are in the static HTML',
   await page.locator('.ld-books a').nth(2).click();
   await expect(page.locator('h1')).toHaveText('명사');
   await expect(page.locator('article')).toContainText('pourozan-ith');
+  await page.goto(root+'단어장');
+  await expect(page.locator('.ld-dictionary')).toBeVisible();
+  await page.locator('.ld-entry summary').first().click();
+  await expect(page.locator('.ld-entry .ld-ink').first()).toBeVisible();
   await context.close();
 });
 
@@ -97,14 +105,46 @@ test('dictionary forms, Korean, apostrophes and scope',async({page})=>{
   await expect(page.locator('.search-results li:visible a[href$="/첫걸음/11"]')).toBeVisible();
 });
 
-test('four downloadable PDFs include a two-sheet A4 reference',async({request})=>{
-  for(const book of ['sheet','primer','words','grammar']){
+test('vertical script, grammatical signs and preference across course pages',async({page})=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.goto(root);
+  await expect(page.locator('.ld-greeting .ld-ink')).toHaveCount(2);
+  await page.goto(lesson(1));
+  const first=page.locator('#t01-01 .ld-ink');
+  await expect(first).toBeHidden();
+  await page.locator('#ld-writing').check();
+  await expect(first).toBeVisible();
+  await expect(first).toHaveCSS('writing-mode','vertical-rl');
+  await expect(first).toHaveCSS('text-orientation','upright');
+  // nu with type 1 and the directional sign, followed by the comma.
+  await expect(first).toContainText('\ue200\ue173\ue216\ue260');
+  expect(await page.evaluate(async()=> (await document.fonts.load('36px "Ancient Lardarath"','\ue173')).length)).toBeGreaterThan(0);
+  await page.goto(root+'문법/06');
+  await expect(page.locator('#ld-writing')).toBeChecked();
+  const example=(text:string)=>page.locator(`.ld-ink[data-roman="${text}"]`).first();
+  await expect(example('le-Ø-em-u')).toBeVisible();
+  expect(await example('le-Ø-em-u').textContent()).toBe(await example('lemu').textContent());
+  await expect(example('mothqe-’at-al-at')).toContainText('\ue220\ue236\ue240\ue251');
+  await page.goto(root+'발음-체계#script-key');
+  await page.locator('#ld-writing').uncheck();
+  await page.locator('#script-key summary').click();
+  await expect(page.locator('#script-key details .ld-ink:visible')).toHaveCount(93);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await page.goto(root+'단어장?q=tsis');
+  await expect(page.locator('.ld-entry .ld-ink')).toHaveCount(1488);
+  await expect(example('tsis')).toBeVisible();
+  await expect(example('tsis')).toContainText('\ue200\ue121\ue211');
+});
+
+test('five downloadable PDFs include a two-sheet A4 reference and 48 scenes',async({request})=>{
+  for(const book of ['sheet','primer','words','grammar','parallel']){
     const path='lardarath/'+book+'.pdf';
     expect((await request.head('/'+path)).ok()).toBeTruthy();
     const data=readFileSync('dist/'+path,'latin1');
     expect(data.startsWith('%PDF-')).toBeTruthy();
     const count=(data.match(/\/Type\s*\/Page\b/g)||[]).length;
     if(book==='sheet')expect(count).toBe(4);
+    else if(book==='parallel')expect(count).toBe(48);
     else expect(count).toBeGreaterThan(12);
     expect(data).not.toMatch(/file:\/\/\/|127\.0\.0\.1/);
   }

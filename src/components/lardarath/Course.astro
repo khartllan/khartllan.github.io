@@ -3,6 +3,11 @@ import Base from '../../layouts/Base.astro';
 import { ancestorsOf, type Document } from '../../lib/documents';
 import { meta, parts, chapters, units, lessons, primer, grammar, url, turns } from '../../lib/lardarath';
 import Conversation from './Conversation.astro';
+import Writing from './Writing.astro';
+import Readings from './Readings.astro';
+import Prose from './Prose.astro';
+import ScriptKey from './ScriptKey.astro';
+import ScriptToggle from './ScriptToggle.astro';
 import Words from './Words.astro';
 import '../../styles/lardarath.css';
 interface Props {doc:Document}
@@ -47,6 +52,7 @@ const index=chapters.flatMap(d=>d.markdown.getHeadings().map(h=>({title:h.text,u
         {unit && <div class="ld-goal"><strong>오늘의 목표</strong> {f.goal}</div>}
         {(!isHome&&!unit) && <a class="ld-link ld-download" href={'/lardarath/'+pdf+'.pdf'} download>{books[pdf]} PDF ↓</a>}
       </header>
+      {(unit||review||isText) && <ScriptToggle />}
       {isHome && <>
         <div class="ld-intro">
           <div><h2>강가 마을에서 건네는 첫인사</h2>
@@ -57,16 +63,22 @@ const index=chapters.flatMap(d=>d.markdown.getHeadings().map(h=>({title:h.text,u
             {['01-01','01-02'].map(id=>{
               const t=turns.get(id)!;
               const [first,word,...rest]=t.say.split(' ');
-              return <div><b>{t.speaker}</b><p class="ld-original">{first} <em>{word}</em> {rest.join(' ')}</p><p class="ld-ko">{t.translation}</p></div>
+              return <div class="ld-greeting"><div><b>{t.speaker}</b><p class="ld-original">{first} <em>{word}</em> {rest.join(' ')}</p><p class="ld-ko">{t.translation}</p></div><Writing text={t.say} /></div>
             })}
           </div>
         </div>
+        <details class="ld-about-script">
+          <summary>고대 문자 읽는 법</summary>
+          <p>오른쪽 열부터 위에서 아래로 읽습니다. 한 칸의 왼쪽은 모음, 오른쪽은 자음입니다. 문자표 2.0에 따라 대명사와 분석이 확인된 어형에는 문법 표지를 붙이고, 해석이 갈리는 곳은 소리로 옮겼습니다.</p>
+          <p>첫걸음과 문법서에서 ‘고대 문자 함께 보기’를 선택하거나 단어장의 표제어를 펼쳐 보세요. 웹에서 바로 읽을 수 있습니다.</p>
+          <a class="ld-link" href={primer[1].href+'#script-key'}>문자표와 첫 문장 →</a>
+        </details>
         <nav class="ld-shelf" aria-label="교재와 부록">
           {menu.map(([label,href],i)=><a href={url+href}><small>{['제1권','부록 A','부록 B','제2권'][i]}</small>
             <strong>{label} <span>↗</span></strong>
             {['회화 16과와 네 번의 종합 복습','원형과 본문 어형, 한국어 뜻으로 찾기','격변화와 동사 활용, 문장을 만들 때 쓰는 표','문장 구조부터 관계절과 증거성까지'][i]}</a>)}
         </nav>
-        <div class="ld-downloads"><strong>인쇄본</strong>{Object.entries(books).map(([file,label])=><a href={'/lardarath/'+file+'.pdf'} download>{label} PDF ↓</a>)}</div>
+        <div class="ld-downloads"><strong>인쇄본</strong>{Object.entries(books).map(([file,label])=><a href={'/lardarath/'+file+'.pdf'} download>{label} PDF ↓</a>)}<a href="/lardarath/parallel.pdf" download>고대 문자 대화집 PDF ↓</a></div>
         <div class="prose ld-lore"><Content /></div>
       </>}
       {isIndex && <div class="prose ld-lead"><Content /></div>}
@@ -102,13 +114,13 @@ const index=chapters.flatMap(d=>d.markdown.getHeadings().map(h=>({title:h.text,u
         <p class="ld-kicker">{unit?'오늘 배운 말로':'종합 복습'}</p>
         <h2>{unit?'연습문제':'역할을 나누어 말해 보기'}</h2>
         {f.practice.map(([question,answer],i)=><div class="ld-exercise">
-          <b>{i+1}</b><div><p>{question}</p><details><summary>{i===f.practice.length-1?'예시 답안':'답과 해설'}</summary><p>{answer}</p></details></div>
+          <b>{i+1}</b><div><p>{question}</p><Readings text={question} /><details><summary>{i===f.practice.length-1?'예시 답안':'답과 해설'}</summary><p>{answer}</p><Readings text={answer} /></details></div>
         </div>)}
       </section>}
       {f.task && <section class="ld-task" id="task">
         <p class="ld-kicker">읽기와 쓰기</p>
-        <h2>{f.task.title}</h2><p>{f.task.prompt}</p>
-        <details><summary>풀이와 예시</summary><p class="ld-model">{f.task.model}</p><p>{f.task.why}</p></details>
+        <h2>{f.task.title}</h2><p>{f.task.prompt}</p><Readings text={f.task.prompt} />
+        <details><summary>풀이와 예시</summary><p class="ld-model">{f.task.model}</p><Readings text={f.task.model} /><p>{f.task.why}</p><Readings text={f.task.why} /></details>
         <h3>스스로 확인하기</h3>
         <p>{f.goal}</p>
         <div class="ld-links">{f.scenes.map((s,i)=><a href={'#scene'+i}>{s.label} 다시 읽기 ↑</a>)}</div>
@@ -118,8 +130,9 @@ const index=chapters.flatMap(d=>d.markdown.getHeadings().map(h=>({title:h.text,u
           <strong>이 글에서</strong>
           {headers.map(h=><a href={'#'+h.slug}>{h.text}</a>)}
         </nav></aside>
-        <div class="prose"><Content /></div>
+        <div class="prose"><Prose><Content /></Prose></div>
       </div>}
+      {book==='sounds' && <ScriptKey />}
       {related.length>0 && <div class="ld-links"><strong>회화로 연습하기</strong>{related.map(d=><a href={d.href}>{d.title}</a>)}</div>}
       {book==='words' && <><div class="prose"><Content /></div><Words /></>}
     </article>

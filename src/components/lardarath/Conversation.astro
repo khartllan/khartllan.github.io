@@ -1,5 +1,8 @@
 ---
 import { chapters, entry, query, url, type Lesson } from '../../lib/lardarath';
+import Writing from './Writing.astro';
+import Readings from './Readings.astro';
+import Prose from './Prose.astro';
 interface Props { l:Lesson }
 const { l }=Astro.props;
 ---
@@ -16,6 +19,7 @@ const { l }=Astro.props;
           <b class:list={{second:t.speaker!==l.scenes[0].turns[0].speaker}}><span>{t.id.slice(-2)}</span> {t.speaker}</b>
           <p class="ld-original">{t.say.split(' ').map((token,j)=><>{j>0?' ':''}<a href={query(token,t.id)} title={entry(token).word+' · '+(t.gloss[j]||entry(token).meaning)}>{token.replace(/[.?!,]+$/,'')}</a>{token.match(/[.?!,]+$/)?.[0]}</>)}</p>
           <p class="ld-ko">{t.translation}</p>
+          <div class="ld-turn-script ld-parallel"><Writing text={t.say} /></div>
           <details class="ld-gloss"><summary>낱말 풀이</summary>
             <dl>{t.say.split(' ').map((token,j)=>{
               const word=entry(token), raw=token.replace(/[.?!,]+$/,'');
@@ -29,6 +33,7 @@ const { l }=Astro.props;
         <h3>{s.rule}</h3>
         <p>{s.guide}</p>
         <dl>{s.contrast.map(([a,b])=><div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+        <Readings text={[s.guide,...s.contrast.map(row=>row[0])].join("\n")} />
         <div class="ld-links"><a href={chapters[l.see[i]-1].href}>문법 {l.see[i]}장 · {chapters[l.see[i]-1].title} ↗</a>
         <a href={url+'문법-요약'}>요약표 ↗</a></div>
         <a class="ld-next ld-js" hidden href={i===l.scenes.length-1?'#usage':'#scene'+(i+1)}>{i===l.scenes.length-1?'표현과 문화 읽기':'다음 장면 · '+l.scenes[i+1].label} →</a>
@@ -37,7 +42,7 @@ const { l }=Astro.props;
   )}
 </div>
 <div id="usage" class="ld-usage">
-  <p class="ld-kicker">표현과 문화</p><div class="prose"><slot /></div>
+  <p class="ld-kicker">표현과 문화</p><div class="prose"><Prose><slot /></Prose></div>
 </div>
 <section class="ld-vocab" id="terms">
   <h2>본문 어휘</h2>
@@ -45,10 +50,10 @@ const { l }=Astro.props;
   <dl>{l.focus.map(x=> {
     const w=entry(x);
     const u=w.uses.find(t=>t.n===l.unit&&t.form===x);
-    return <div><dt><a href={query(x,u?.id)}>{x}</a>{x!==w.word && <small> → {w.word}</small>}</dt><dd>{u?.gloss||w.meaning}</dd></div>
+    return <div><dt><a href={query(x,u?.id)}>{x}</a>{x!==w.word && <small> → {w.word}</small>}</dt><dd>{u?.gloss||w.meaning}<span class="ld-term-script ld-parallel"><Writing text={x} /></span></dd></div>
   })}</dl>
   <h2 id="extra">함께 익힐 어휘</h2>
-  <dl>{l.extra.map(x=><div><dt><a href={query(x,l.scenes[0].turns[0].id)}>{x}</a></dt><dd>{entry(x).meaning}</dd></div>)}</dl>
+  <dl>{l.extra.map(x=><div><dt><a href={query(x,l.scenes[0].turns[0].id)}>{x}</a></dt><dd>{entry(x).meaning}<span class="ld-term-script ld-parallel"><Writing text={x} /></span></dd></div>)}</dl>
   <a class="ld-link" href={url+'단어장?unit='+l.unit}>이번 과의 모든 어휘 보기 →</a>
 </section>
 <script>

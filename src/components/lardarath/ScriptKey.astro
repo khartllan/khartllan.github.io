@@ -1,0 +1,38 @@
+---
+import chart from '../../../content/인공어/고대 라르다라쓰어/script.json';
+import Readings from './Readings.astro';
+import { turns } from '../../lib/lardarath';
+const groups=[
+  ['유형과 형용사',chart.top],
+  ['격',['주','대','여','속','탈','처','향','도']],
+  ['동사와 분사',['동','분']],
+  ['상',['완료','미완','진행','습관','시작','결과','종결']],
+  ['시제와 증거성',['과직','과간','현직','현간','미직','미간']],
+  ['인칭과 수',Object.keys(chart.marks).filter(k=>/[단복]$/.test(k))],
+  ['문장 부호',[',','.','?','!']]
+] as const;
+const labels:Record<string,string>={형:'형용사',도:'도구격',동:'동사',분:'분사',미완:'미완료',
+ 과직:'과거 직접',과간:'과거 간접',현직:'현재 직접',현간:'현재 간접',미직:'미래 직접',미간:'미래 간접'};
+const marks=new Map(Object.entries(chart.marks));
+---
+<section id="script-key">
+  <h2>고대 문자 읽기</h2>
+  <p>오른쪽 열부터 위에서 아래로 읽습니다. 한 칸에 자음과 모음이 함께 있으면 오른쪽 자음부터 읽고 왼쪽 모음을 이어 읽습니다.</p>
+  <Readings examples={['sak','emesh','tsa','nod',turns.get('01-01')!.say]} />
+  <p><b>sak</b>은 sa와 k 두 칸입니다. <b>nod</b>는 교재의 대명사표에 따라 1형 표지, nu, 향격 표지 순으로 씁니다. 교재에서 분석을 확정하기 어려운 낱말은 소리로 옮겼습니다.</p>
+  <details>
+    <summary>문자표 2.0 펼쳐 보기</summary>
+    <h3>자음</h3><Readings examples={chart.consonants} />
+    <h3>모음</h3><Readings examples={chart.vowels} />
+    {groups.map(([title,keys])=><>
+      <h3>{title}</h3>
+      <div class="ld-readings">
+        {keys.map(k=>{
+          const label=labels[k] || (title==='격'?k+'격':title==='유형과 형용사'?k+'형':k);
+          return <figure><span class="ld-ink" aria-hidden="true">{String.fromCharCode(marks.get(k)![0])}</span><figcaption>{label}</figcaption></figure>
+        })}
+      </div>
+    </>)}
+    <p>인칭 표지의 단과 복은 단수와 복수입니다. 쉼표와 마침표는 손글씨의 구분 부호에 대응시켰고, 물음표와 느낌표에는 현대 부호를 씁니다.</p>
+  </details>
+</section>

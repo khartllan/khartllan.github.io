@@ -78,4 +78,6 @@ Quartz 구현(`quartz/`, `quartz.config.ts`, `quartz.layout.ts`), 기존 `docs/`
 - `첫걸음/`의 장면과 문제는 각 과의 YAML 머리말에, 화용 해설은 본문에 있습니다. 발화 번호는 링크로 쓰이므로 유지합니다. 낱말 풀이의 순서와 수는 대사의 띄어쓰기 단위와 같습니다.
 - `vocabulary.json`에는 표제어, 뜻과 관련 어형을 담습니다. 새 어형은 해당 표제어에 한 번만 등록합니다. 단어장에서 인용하는 문장과 과별 어휘 목록은 회화에서 자동으로 모읍니다.
 - `문법/`과 `명사.md`가 문법서의 열두 장입니다. 유형별 표가 바뀌면 `문법 요약.md`의 해당 표도 함께 확인합니다.
-- `npm run build` 후 `npx playwright install chromium`과 `npm run books`를 실행하면 `dist/lardarath/`에 PDF 네 종이 생깁니다. `npm test`를 실행할 때도 테스트 전 단계에서 인쇄본을 생성하므로 Pages 배포에 포함됩니다. 개발 중 PDF는 `npm run preview`에서 확인합니다.
+- `script.json`은 고대 문자 2.0의 자모 순서, 표지와 교재 어형의 판독을 담습니다. `readings`에 `"nod": "nu[1,향]"`처럼 등록한 형태는 문법 표지를 쓰고, 그 밖에는 소리로 옮깁니다. 자모 순서와 전용 글꼴 `public/fonts/Lardarath-Regular.ttf`의 사용자 영역 부호를 함께 유지하세요.
+- 대화와 어휘는 원고에서, 문법 예시는 본문의 인라인 코드와 표에서 빌드할 때 조판합니다. IPA와 독립된 어미 표기는 원래대로 둡니다. 새 예문에는 백틱을 붙이고, 관련 어형과 활용 분석은 각 JSON에서 확인하세요.
+- `npm run build` 후 `npx playwright install chromium`과 `npm run books`를 실행하면 `dist/lardarath/`에 기존 네 권과 48쪽 고대 문자 대화집(`parallel.pdf`)이 생깁니다. `npm test`를 실행할 때도 테스트 전 단계에서 인쇄본을 생성하므로 Pages 배포에 포함됩니다. 개발 중 PDF는 `npm run preview`에서 확인합니다.

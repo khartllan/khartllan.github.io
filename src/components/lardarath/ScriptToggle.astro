@@ -1,0 +1,15 @@
+<div class="ld-script-tools">
+  <label><input type="checkbox" id="ld-writing" /> 고대 문자 함께 보기</label>
+  <small>오른쪽 열부터 위에서 아래로 읽습니다.</small>
+  <a class="ld-link" href="/lardarath/parallel.pdf" download>고대 문자 대화집 PDF ↓</a>
+</div>
+<script>
+  const toggle=document.querySelector<HTMLInputElement>('#ld-writing');
+  if(toggle) {
+    const key='khartllan.lardarath.script';
+    try {toggle.checked=localStorage.getItem(key)==='on'} catch { /* CSS still works. */ }
+    toggle.addEventListener('change',()=>{
+      try {localStorage.setItem(key,toggle.checked?'on':'off')} catch { /* Private browsing. */ }
+    });
+  }
+</script>

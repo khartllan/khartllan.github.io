@@ -1,0 +1,8 @@
+---
+import Readings from './Readings.astro';
+import {sectionExamples} from '../../lib/lardarath-script';
+// Keep each section's anchors, tables, footnotes and links intact. The slot
+// contains only Astro-rendered Markdown from this course.
+const sections=(await Astro.slots.render('default')).split(/(?=<h2[ >])/);
+---
+{sections.map(html=><><Fragment set:html={html} /><Readings examples={sectionExamples(html)} /></>)}
